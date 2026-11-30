@@ -14,5 +14,6 @@ an earlier one instead of editing it.
 | [0006](0006-arabic-aware-chunking.md) | Sentence-aware Arabic chunking with overlap and header awareness | Accepted |
 | [0007](0007-on-prem-first-data-residency.md) | On-prem first and data residency | Accepted |
 | [0008](0008-deterministic-seeded-evaluation.md) | Deterministic seeded evaluation with bootstrap and Wilson intervals | Accepted |
+| [0009](0009-arabizi-vocabulary-disambiguation.md) | Arabizi conversion with candidate spellings and index-vocabulary disambiguation | Accepted |
 
 To add one, copy the structure of an existing ADR, take the next number, and open a pull request.

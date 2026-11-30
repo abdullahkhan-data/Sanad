@@ -28,7 +28,24 @@ When passages are chunked, chunk hits are mapped back to their source passage be
 The robustness track reports the same metrics on perturbed queries (Arabizi, diacritics,
 orthographic variants, keyboard typos, Gulf/Egyptian/Levantine dialect) and their change from
 the clean baseline. The ladder track reports them on a clean and a noisy query set for each
-pipeline step.
+pipeline step and, when `independent_arabizi` is set, on hand-written Arabizi rewrites of the same
+questions. The noisy set's Arabizi queries come from Sanad's forward transliterator, which the
+query normalizer inverts, so query-normalization gains on them are round-trip upper bounds; the
+hand-written set has no such coupling.
+
+## Arabizi conversion (`arabizi` track)
+
+Scores Arabizi → Arabic conversion on `data/arabizi_gold.jsonl` (188 hand-written pairs, dev/test
+split; see `data/README.md`) for the v0.1 rules, the v0.2 rules alone and v0.2 with a vocabulary
+built from the run dataset's passages. Text is compared after removing punctuation.
+
+| Metric | Definition |
+| --- | --- |
+| `word_accuracy` | Share of reference words reproduced exactly and in order (longest common subsequence of words); `_normalized` compares after default Arabic normalization (alef forms, ة/ه, ى/ي) |
+| `open_class_accuracy_normalized` | The same over reference words that are not closed-class lexicon entries (pronouns, prepositions, question words) |
+| `sentence_accuracy_normalized` | Share of pairs converted exactly, after normalization |
+| `cer`, `cer_normalized` | Character edit distance over reference length, summed over pairs |
+| `detection_rate` | Share of gold queries the system's detector recognises as Arabizi (the processor leaves undetected queries unchanged) |
 
 ## End-to-end RAG metrics (`rag_eval` track)
 

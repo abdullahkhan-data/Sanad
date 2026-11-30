@@ -33,8 +33,10 @@ flowchart LR
 Stage by stage (`RagPipeline.answer`):
 
 1. **Query processing** runs each configured `QueryProcessor` in order. The rule-based stages map
-   Arabizi back to Arabic script and dialect function words back to MSA; `llm_rewrite` asks the
-   LLM for a short MSA rewrite.
+   Arabizi to Arabic script (`pipeline/arabizi.py`: segmentation rules produce candidate
+   spellings, and a `Vocabulary` built from the indexed chunks picks one; see
+   [ADR 0009](adr/0009-arabizi-vocabulary-disambiguation.md)) and dialect function words back to
+   MSA; `llm_rewrite` asks the LLM for a short MSA rewrite.
 2. **Retrieval** returns the top `top_k` chunks. Chunking happens once at index time
    (`pipeline/chunking.py`); chunk ids map back to source passages for evaluation.
 3. **Reranking** (optional) rescores `candidate_k` first-stage candidates with a cross-encoder.
@@ -63,6 +65,7 @@ insertion order).
 | `VectorStore` | `sanad.vectorstores.base` | `name`, `add(ids, vectors)`, `search(queries, k)`, `__len__`; inner product on normalized vectors | `InMemoryVectorStore` (default), `FaissVectorStore`, `QdrantVectorStore`, `PgVectorStore` (untested reference) in `vectorstores/adapters.py` |
 | `Reranker` | `sanad.retrieval.rerank` | `name`, `score(query, texts)` | `CrossEncoderReranker` (`[dense]` extra) |
 | `QueryProcessor` | `sanad.pipeline.query` | `name`, `__call__(query) -> str` | `ArabiziToArabic`, `DialectToMSA`, `LLMQueryRewriter` |
+| `Vocabulary` | `sanad.pipeline.arabizi` | `count(normalized_word) -> int` | `CorpusVocabulary` (built from the indexed chunks) |
 | `ChatClient` | `sanad.llm.client` | `model`, `complete(messages, json_mode=, max_tokens=) -> str` | `OpenAICompatibleClient` (Ollama, vLLM, llama.cpp server, hosted APIs) |
 | `Defense` | `sanad.injection.defenses` | pydantic model with `kind` and `apply(prompt, rng) -> RagPrompt`; stacks apply in order | `SpotlightDefense` (optional datamarking), `SandwichDefense`, `DetectorDefense` |
 | `Chunker` | `sanad.pipeline.chunking` | `chunk(passage) -> list[Passage]` | `SentenceChunker`, `HeaderChunker` |
