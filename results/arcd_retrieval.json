@@ -1,0 +1,1823 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "run_name": "arcd_retrieval",
+    "sanad_version": "0.1.0",
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.5",
+      "pydantic": "2.14.4",
+      "sentence-transformers": "6.3.0",
+      "torch": "2.15.0",
+      "httpx": "0.29.0"
+    },
+    "git_sha": "0ee01b49771ed554a53a55265ba09e55f37df112",
+    "git_dirty": false,
+    "timestamp_utc": "2026-11-30T08:30:06+00:00",
+    "seed": 13,
+    "config_sha256": "3e97c59dcf4061239bece364787ef405eb001ea917047cf64170b6f95d17bfb9",
+    "dataset": {
+      "name": "arcd:validation",
+      "license": "MIT",
+      "source": "https://huggingface.co/datasets/hsseinmz/arcd",
+      "n_passages": 460,
+      "n_questions": 702
+    },
+    "models": {},
+    "llm_usage": {},
+    "duration_s": 3662.3
+  },
+  "config": {
+    "name": "arcd_retrieval",
+    "description": "Clean retrieval and query-perturbation robustness on ARCD.",
+    "seed": 13,
+    "dataset": {
+      "name": "arcd",
+      "split": "validation",
+      "corpus_splits": [
+        "train",
+        "validation"
+      ],
+      "max_questions": null
+    },
+    "llm": {
+      "base_url": null,
+      "model": null,
+      "api_key_env": "SANAD_LLM_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 256,
+      "timeout_s": 180.0,
+      "max_retries": 2
+    },
+    "bootstrap_resamples": 1000,
+    "retrieval": {
+      "retrievers": [
+        {
+          "name": "bm25-raw",
+          "kind": "bm25",
+          "k1": 1.5,
+          "b": 0.75,
+          "analyzer": {
+            "normalization": {
+              "unicode_nfkc": false,
+              "strip_diacritics": false,
+              "strip_tatweel": false,
+              "unify_alef": false,
+              "alef_maqsura_to_yaa": false,
+              "taa_marbuta_to_haa": false,
+              "unify_hamza_carriers": false,
+              "digits_to_ascii": false,
+              "lowercase_latin": false
+            },
+            "strip_definite_article": false,
+            "remove_stopwords": false
+          }
+        },
+        {
+          "name": "bm25-normalized",
+          "kind": "bm25",
+          "k1": 1.5,
+          "b": 0.75,
+          "analyzer": {
+            "normalization": {
+              "unicode_nfkc": true,
+              "strip_diacritics": true,
+              "strip_tatweel": true,
+              "unify_alef": true,
+              "alef_maqsura_to_yaa": true,
+              "taa_marbuta_to_haa": true,
+              "unify_hamza_carriers": false,
+              "digits_to_ascii": true,
+              "lowercase_latin": true
+            },
+            "strip_definite_article": false,
+            "remove_stopwords": false
+          }
+        },
+        {
+          "name": null,
+          "kind": "bm25",
+          "k1": 1.5,
+          "b": 0.75,
+          "analyzer": {
+            "normalization": {
+              "unicode_nfkc": true,
+              "strip_diacritics": true,
+              "strip_tatweel": true,
+              "unify_alef": true,
+              "alef_maqsura_to_yaa": true,
+              "taa_marbuta_to_haa": true,
+              "unify_hamza_carriers": false,
+              "digits_to_ascii": true,
+              "lowercase_latin": true
+            },
+            "strip_definite_article": true,
+            "remove_stopwords": false
+          }
+        },
+        {
+          "name": null,
+          "kind": "dense",
+          "embedder": {
+            "kind": "hashing",
+            "model_name": "intfloat/multilingual-e5-small",
+            "query_prefix": "query: ",
+            "passage_prefix": "passage: ",
+            "batch_size": 32,
+            "device": "cpu",
+            "max_seq_length": 512,
+            "dim": 2048
+          },
+          "store": {
+            "kind": "memory",
+            "collection": "sanad",
+            "url": null,
+            "path": null,
+            "dsn_env": "SANAD_PG_DSN",
+            "api_key_env": "SANAD_QDRANT_API_KEY"
+          }
+        },
+        {
+          "name": null,
+          "kind": "dense",
+          "embedder": {
+            "kind": "sentence-transformers",
+            "model_name": "intfloat/multilingual-e5-small",
+            "query_prefix": "query: ",
+            "passage_prefix": "passage: ",
+            "batch_size": 32,
+            "device": "cpu",
+            "max_seq_length": 512,
+            "dim": 512
+          },
+          "store": {
+            "kind": "memory",
+            "collection": "sanad",
+            "url": null,
+            "path": null,
+            "dsn_env": "SANAD_PG_DSN",
+            "api_key_env": "SANAD_QDRANT_API_KEY"
+          }
+        },
+        {
+          "name": "hybrid-rrf(bm25+e5)",
+          "kind": "hybrid",
+          "retrievers": [
+            {
+              "name": null,
+              "kind": "bm25",
+              "k1": 1.5,
+              "b": 0.75,
+              "analyzer": {
+                "normalization": {
+                  "unicode_nfkc": true,
+                  "strip_diacritics": true,
+                  "strip_tatweel": true,
+                  "unify_alef": true,
+                  "alef_maqsura_to_yaa": true,
+                  "taa_marbuta_to_haa": true,
+                  "unify_hamza_carriers": false,
+                  "digits_to_ascii": true,
+                  "lowercase_latin": true
+                },
+                "strip_definite_article": true,
+                "remove_stopwords": false
+              }
+            },
+            {
+              "name": null,
+              "kind": "dense",
+              "embedder": {
+                "kind": "sentence-transformers",
+                "model_name": "intfloat/multilingual-e5-small",
+                "query_prefix": "query: ",
+                "passage_prefix": "passage: ",
+                "batch_size": 32,
+                "device": "cpu",
+                "max_seq_length": 512,
+                "dim": 512
+              },
+              "store": {
+                "kind": "memory",
+                "collection": "sanad",
+                "url": null,
+                "path": null,
+                "dsn_env": "SANAD_PG_DSN",
+                "api_key_env": "SANAD_QDRANT_API_KEY"
+              }
+            }
+          ],
+          "fusion": "rrf",
+          "weights": null,
+          "rrf_k": 60,
+          "candidate_k": 50
+        }
+      ],
+      "metrics": [
+        "recall@1",
+        "recall@5",
+        "recall@10",
+        "mrr@10",
+        "ndcg@10"
+      ],
+      "chunker": {
+        "kind": "none",
+        "max_chars": 800,
+        "overlap": 1
+      }
+    },
+    "robustness": {
+      "retrievers": [
+        {
+          "name": "bm25-raw",
+          "kind": "bm25",
+          "k1": 1.5,
+          "b": 0.75,
+          "analyzer": {
+            "normalization": {
+              "unicode_nfkc": false,
+              "strip_diacritics": false,
+              "strip_tatweel": false,
+              "unify_alef": false,
+              "alef_maqsura_to_yaa": false,
+              "taa_marbuta_to_haa": false,
+              "unify_hamza_carriers": false,
+              "digits_to_ascii": false,
+              "lowercase_latin": false
+            },
+            "strip_definite_article": false,
+            "remove_stopwords": false
+          }
+        },
+        {
+          "name": null,
+          "kind": "bm25",
+          "k1": 1.5,
+          "b": 0.75,
+          "analyzer": {
+            "normalization": {
+              "unicode_nfkc": true,
+              "strip_diacritics": true,
+              "strip_tatweel": true,
+              "unify_alef": true,
+              "alef_maqsura_to_yaa": true,
+              "taa_marbuta_to_haa": true,
+              "unify_hamza_carriers": false,
+              "digits_to_ascii": true,
+              "lowercase_latin": true
+            },
+            "strip_definite_article": true,
+            "remove_stopwords": false
+          }
+        },
+        {
+          "name": null,
+          "kind": "dense",
+          "embedder": {
+            "kind": "sentence-transformers",
+            "model_name": "intfloat/multilingual-e5-small",
+            "query_prefix": "query: ",
+            "passage_prefix": "passage: ",
+            "batch_size": 32,
+            "device": "cpu",
+            "max_seq_length": 512,
+            "dim": 512
+          },
+          "store": {
+            "kind": "memory",
+            "collection": "sanad",
+            "url": null,
+            "path": null,
+            "dsn_env": "SANAD_PG_DSN",
+            "api_key_env": "SANAD_QDRANT_API_KEY"
+          }
+        }
+      ],
+      "perturbations": [
+        {
+          "kind": "arabizi"
+        },
+        {
+          "kind": "diacritics",
+          "rate": 0.4
+        },
+        {
+          "kind": "orthographic",
+          "rate": 0.5
+        },
+        {
+          "kind": "keyboard_typo",
+          "rate": 0.2
+        },
+        {
+          "kind": "dialect",
+          "dialect": "gulf"
+        },
+        {
+          "kind": "dialect",
+          "dialect": "egyptian"
+        },
+        {
+          "kind": "dialect",
+          "dialect": "levantine"
+        }
+      ],
+      "metrics": [
+        "recall@5",
+        "mrr@10",
+        "ndcg@10"
+      ]
+    },
+    "ladder": null,
+    "faithfulness": null,
+    "rag_eval": null,
+    "injection": null
+  },
+  "retrieval": [
+    {
+      "retriever": "bm25-raw",
+      "n_queries": 702,
+      "metrics": {
+        "recall@1": {
+          "value": 0.5584045584045584,
+          "low": 0.5213675213675214,
+          "high": 0.594017094017094,
+          "n": 702
+        },
+        "recall@5": {
+          "value": 0.8304843304843305,
+          "low": 0.8005698005698005,
+          "high": 0.8589743589743589,
+          "n": 702
+        },
+        "recall@10": {
+          "value": 0.8675213675213675,
+          "low": 0.8404202279202279,
+          "high": 0.8931623931623932,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.674768235879347,
+          "low": 0.6453981961968074,
+          "high": 0.7041301496857053,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.722496778021071,
+          "low": 0.6957470146399803,
+          "high": 0.749853239189777,
+          "n": 702
+        }
+      },
+      "seconds": 0.57
+    },
+    {
+      "retriever": "bm25-normalized",
+      "n_queries": 702,
+      "metrics": {
+        "recall@1": {
+          "value": 0.6467236467236467,
+          "low": 0.6111111111111112,
+          "high": 0.6809472934472933,
+          "n": 702
+        },
+        "recall@5": {
+          "value": 0.8974358974358975,
+          "low": 0.8732193732193733,
+          "high": 0.9188034188034188,
+          "n": 702
+        },
+        "recall@10": {
+          "value": 0.9188034188034188,
+          "low": 0.8974358974358975,
+          "high": 0.9387464387464387,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7521616243838466,
+          "low": 0.7258101427893094,
+          "high": 0.7783803927553926,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.7936669216701254,
+          "low": 0.7702834889525604,
+          "high": 0.8172755275620008,
+          "n": 702
+        }
+      },
+      "seconds": 0.57
+    },
+    {
+      "retriever": "bm25",
+      "n_queries": 702,
+      "metrics": {
+        "recall@1": {
+          "value": 0.6695156695156695,
+          "low": 0.6367165242165241,
+          "high": 0.7037037037037037,
+          "n": 702
+        },
+        "recall@5": {
+          "value": 0.9088319088319088,
+          "low": 0.8874643874643875,
+          "high": 0.9301994301994302,
+          "n": 702
+        },
+        "recall@10": {
+          "value": 0.9373219373219374,
+          "low": 0.9188034188034188,
+          "high": 0.9544159544159544,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7746760955094288,
+          "low": 0.7502406107267218,
+          "high": 0.7994531921268032,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.8152136644967041,
+          "low": 0.7932776919418129,
+          "high": 0.8364849317231771,
+          "n": 702
+        }
+      },
+      "seconds": 0.71
+    },
+    {
+      "retriever": "dense:hashing-2048",
+      "n_queries": 702,
+      "metrics": {
+        "recall@1": {
+          "value": 0.46438746438746437,
+          "low": 0.43301282051282053,
+          "high": 0.5014245014245015,
+          "n": 702
+        },
+        "recall@5": {
+          "value": 0.7792022792022792,
+          "low": 0.7507122507122507,
+          "high": 0.8091168091168092,
+          "n": 702
+        },
+        "recall@10": {
+          "value": 0.8376068376068376,
+          "low": 0.8105056980056979,
+          "high": 0.8632478632478633,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.6004827477049699,
+          "low": 0.5739453743273187,
+          "high": 0.6305958599014154,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.6586691667646163,
+          "low": 0.63404454624004,
+          "high": 0.6865573111177691,
+          "n": 702
+        }
+      },
+      "seconds": 2.39
+    },
+    {
+      "retriever": "dense:multilingual-e5-small",
+      "n_queries": 702,
+      "metrics": {
+        "recall@1": {
+          "value": 0.6310541310541311,
+          "low": 0.5954059829059829,
+          "high": 0.6667022792022791,
+          "n": 702
+        },
+        "recall@5": {
+          "value": 0.8988603988603988,
+          "low": 0.8760683760683761,
+          "high": 0.9216524216524217,
+          "n": 702
+        },
+        "recall@10": {
+          "value": 0.9358974358974359,
+          "low": 0.9173789173789174,
+          "high": 0.9544159544159544,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7512481345814679,
+          "low": 0.723311358137747,
+          "high": 0.7788817946456835,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.7972058051466656,
+          "low": 0.7725684245530189,
+          "high": 0.8195273679662453,
+          "n": 702
+        }
+      },
+      "seconds": 300.66
+    },
+    {
+      "retriever": "hybrid-rrf(bm25+e5)",
+      "n_queries": 702,
+      "metrics": {
+        "recall@1": {
+          "value": 0.7022792022792023,
+          "low": 0.6695156695156695,
+          "high": 0.7336182336182336,
+          "n": 702
+        },
+        "recall@5": {
+          "value": 0.9373219373219374,
+          "low": 0.9173789173789174,
+          "high": 0.9544159544159544,
+          "n": 702
+        },
+        "recall@10": {
+          "value": 0.9529914529914529,
+          "low": 0.9358974358974359,
+          "high": 0.9686609686609686,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.8047675575453352,
+          "low": 0.7814395660923438,
+          "high": 0.8277262243928911,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.8419784528879964,
+          "low": 0.8213993608541436,
+          "high": 0.8617379592237381,
+          "n": 702
+        }
+      },
+      "seconds": 571.36
+    }
+  ],
+  "robustness": [
+    {
+      "retriever": "bm25-raw",
+      "perturbation": "arabizi",
+      "n_queries": 702,
+      "modified_fraction": 1.0,
+      "metrics": {
+        "recall@5": {
+          "value": 0.01282051282051282,
+          "low": 0.005698005698005698,
+          "high": 0.02140313390313387,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.009330484330484331,
+          "low": 0.003940527065527066,
+          "high": 0.016596035137701803,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.010817280815249719,
+          "low": 0.005010452986874429,
+          "high": 0.018635667163891586,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.8176638176638177,
+          "low": -0.8461538461538461,
+          "high": -0.7877492877492878,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.6654377515488626,
+          "low": -0.6958082632388187,
+          "high": -0.6361268682449238,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.7116794972058212,
+          "low": -0.7395539897002139,
+          "high": -0.6838026527946023,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "mn hu 7mze bn 3bd ilm6lb?"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "bma w9fh rsul illh?"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "bma wsf rsoul illh 3la ?"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25-raw",
+      "perturbation": "diacritics@0.4",
+      "n_queries": 702,
+      "modified_fraction": 0.9971509971509972,
+      "metrics": {
+        "recall@5": {
+          "value": 0.1581196581196581,
+          "low": 0.1339031339031339,
+          "high": 0.1866096866096866,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.11510423732645954,
+          "low": 0.09526972256138924,
+          "high": 0.13605430063763396,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.13246253592033688,
+          "low": 0.11259758707498621,
+          "high": 0.1553627563753532,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.6723646723646723,
+          "low": -0.707977207977208,
+          "high": -0.6324786324786325,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.5596639985528874,
+          "low": -0.5905412822773933,
+          "high": -0.5251154722335278,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.5900342421007342,
+          "low": -0.6199506241726112,
+          "high": -0.5561542379728466,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "مْنْ هو حمزةِ بنَ عُبدْ اَلمطلْب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بِماّ وصفه رُسوِل الُلُهُ؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بماُ وصف رّسولُ اللْه علىّ ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25-raw",
+      "perturbation": "orthographic@0.5",
+      "n_queries": 702,
+      "modified_fraction": 0.9444444444444444,
+      "metrics": {
+        "recall@5": {
+          "value": 0.5712250712250713,
+          "low": 0.5327635327635327,
+          "high": 0.6068376068376068,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.4353971645638312,
+          "low": 0.4038522305883417,
+          "high": 0.46724057963641297,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.48118652131242445,
+          "low": 0.4501675943396135,
+          "high": 0.5119001908712447,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.25925925925925924,
+          "low": -0.2948717948717949,
+          "high": -0.22792022792022792,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.23937107131551577,
+          "low": -0.27035888108804773,
+          "high": -0.21282726789671236,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.2413102567086466,
+          "low": -0.27166820678523546,
+          "high": -0.21491002642054402,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "من هو حـمزه بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصـف رسول الـله علي ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25-raw",
+      "perturbation": "keyboard_typo@0.2",
+      "n_queries": 702,
+      "modified_fraction": 0.6168091168091168,
+      "metrics": {
+        "recall@5": {
+          "value": 0.7678062678062678,
+          "low": 0.7350427350427351,
+          "high": 0.7991452991452992,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.6097182652738209,
+          "low": 0.5806936106588884,
+          "high": 0.6393277427305205,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.6605557477770139,
+          "low": 0.632696242591064,
+          "high": 0.6893385021652726,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.06267806267806268,
+          "low": -0.08262108262108261,
+          "high": -0.04415954415954416,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.06504997060552616,
+          "low": -0.0839079246370913,
+          "high": -0.04535971487360376,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.061941030244057144,
+          "low": -0.07963750774746396,
+          "high": -0.04443132963618544,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "من هو حمزة بن بعد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول اله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الاه على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25-raw",
+      "perturbation": "dialect:gulf",
+      "n_queries": 702,
+      "modified_fraction": 0.5256410256410257,
+      "metrics": {
+        "recall@5": {
+          "value": 0.8347578347578347,
+          "low": 0.8062678062678063,
+          "high": 0.8646723646723646,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.6768213268213268,
+          "low": 0.6478201171256727,
+          "high": 0.7045626865418532,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.7240952505549637,
+          "low": 0.69765443411324,
+          "high": 0.750405268196503,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": 0.004273504273504274,
+          "low": -0.002884615384615383,
+          "high": 0.01282051282051282,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.002053090941979831,
+          "low": -0.004507543639488084,
+          "high": 0.008849488988377877,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.0015984725338927623,
+          "low": -0.0038540962694827295,
+          "high": 0.007280920908040013,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "منو حمزة بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الله على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25-raw",
+      "perturbation": "dialect:egyptian",
+      "n_queries": 702,
+      "modified_fraction": 0.7606837606837606,
+      "metrics": {
+        "recall@5": {
+          "value": 0.8333333333333334,
+          "low": 0.8033831908831909,
+          "high": 0.8618233618233618,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.6786901370234704,
+          "low": 0.6499709022972912,
+          "high": 0.7072393501560169,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.7249020479887729,
+          "low": 0.6979136868169371,
+          "high": 0.7519303771451641,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": 0.002849002849002849,
+          "low": -0.007122507122507123,
+          "high": 0.01282051282051282,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.003921901144123366,
+          "low": -0.003947225613892281,
+          "high": 0.010906748858137747,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.0024052699677018664,
+          "low": -0.004966531540261571,
+          "high": 0.008649293222901063,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "مين هو حمزة بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الله على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25-raw",
+      "perturbation": "dialect:levantine",
+      "n_queries": 702,
+      "modified_fraction": 0.7421652421652422,
+      "metrics": {
+        "recall@5": {
+          "value": 0.8276353276353277,
+          "low": 0.7977207977207977,
+          "high": 0.8575498575498576,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.6725806086917199,
+          "low": 0.6432972403111292,
+          "high": 0.7014870918690362,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.7202962612209536,
+          "low": 0.6927346725195564,
+          "high": 0.7473722315196353,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.002849002849002849,
+          "low": -0.01282051282051282,
+          "high": 0.007122507122507123,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.0021876271876271882,
+          "low": -0.01093754239587573,
+          "high": 0.00597988174377063,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.0022005168001174,
+          "low": -0.009943975303702826,
+          "high": 0.004817357628806989,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "مين هو حمزة بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الله على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25",
+      "perturbation": "arabizi",
+      "n_queries": 702,
+      "modified_fraction": 1.0,
+      "metrics": {
+        "recall@5": {
+          "value": 0.01282051282051282,
+          "low": 0.005698005698005698,
+          "high": 0.02140313390313387,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.009330484330484331,
+          "low": 0.003940527065527066,
+          "high": 0.016596035137701803,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.010817280815249719,
+          "low": 0.005010452986874429,
+          "high": 0.018635667163891586,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.896011396011396,
+          "low": -0.9188034188034188,
+          "high": -0.8746082621082621,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.7653456111789445,
+          "low": -0.7910111416361416,
+          "high": -0.7382211962420296,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.8043963836814543,
+          "low": -0.8267364918425691,
+          "high": -0.7800092037913691,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "mn hu 7mze bn 3bd ilm6lb?"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "bma w9fh rsul illh?"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "bma wsf rsoul illh 3la ?"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25",
+      "perturbation": "diacritics@0.4",
+      "n_queries": 702,
+      "modified_fraction": 0.9971509971509972,
+      "metrics": {
+        "recall@5": {
+          "value": 0.9088319088319088,
+          "low": 0.8874643874643875,
+          "high": 0.9301994301994302,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7746760955094288,
+          "low": 0.7502406107267218,
+          "high": 0.7994531921268032,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.8152136644967041,
+          "low": 0.7932776919418129,
+          "high": 0.8364849317231771,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "مْنْ هو حمزةِ بنَ عُبدْ اَلمطلْب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بِماّ وصفه رُسوِل الُلُهُ؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بماُ وصف رّسولُ اللْه علىّ ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25",
+      "perturbation": "orthographic@0.5",
+      "n_queries": 702,
+      "modified_fraction": 0.9444444444444444,
+      "metrics": {
+        "recall@5": {
+          "value": 0.9088319088319088,
+          "low": 0.8874643874643875,
+          "high": 0.9301994301994302,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7746760955094288,
+          "low": 0.7502406107267218,
+          "high": 0.7994531921268032,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.8152136644967041,
+          "low": 0.7932776919418129,
+          "high": 0.8364849317231771,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "من هو حـمزه بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصـف رسول الـله علي ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25",
+      "perturbation": "keyboard_typo@0.2",
+      "n_queries": 702,
+      "modified_fraction": 0.6168091168091168,
+      "metrics": {
+        "recall@5": {
+          "value": 0.8461538461538461,
+          "low": 0.8190527065527066,
+          "high": 0.8732193732193733,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.6985879346990458,
+          "low": 0.671393255664089,
+          "high": 0.7271929125401347,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.7430675138841502,
+          "low": 0.7173668925339417,
+          "high": 0.7700381099180844,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.06267806267806268,
+          "low": -0.08404558404558404,
+          "high": -0.042735042735042736,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.07608816081038304,
+          "low": -0.09543242380047937,
+          "high": -0.05590621184371185,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.07214615061255386,
+          "low": -0.09009496299957916,
+          "high": -0.05373666753655888,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "من هو حمزة بن بعد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول اله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الاه على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25",
+      "perturbation": "dialect:gulf",
+      "n_queries": 702,
+      "modified_fraction": 0.5256410256410257,
+      "metrics": {
+        "recall@5": {
+          "value": 0.9088319088319088,
+          "low": 0.886039886039886,
+          "high": 0.9301994301994302,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7818212137656582,
+          "low": 0.7561714545742324,
+          "high": 0.8066800072355629,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.8215901593681526,
+          "low": 0.7992544204124991,
+          "high": 0.8434655107382637,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": 0.0,
+          "low": -0.007158119658119656,
+          "high": 0.008547008547008548,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.007145118256229367,
+          "low": 0.0008888436666214443,
+          "high": 0.013743937389770722,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.006376494871448561,
+          "low": 0.0009433745054973077,
+          "high": 0.012016551081102143,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "منو حمزة بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الله على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25",
+      "perturbation": "dialect:egyptian",
+      "n_queries": 702,
+      "modified_fraction": 0.7606837606837606,
+      "metrics": {
+        "recall@5": {
+          "value": 0.8974358974358975,
+          "low": 0.8746438746438746,
+          "high": 0.9188034188034188,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7723330167774612,
+          "low": 0.74614457558902,
+          "high": 0.7972072564780899,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.8129126425668958,
+          "low": 0.7895986686070396,
+          "high": 0.8344201227650548,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.011396011396011397,
+          "low": -0.021367521367521368,
+          "high": -0.002849002849002849,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.002343078731967621,
+          "low": -0.009508730724008502,
+          "high": 0.005007136639081084,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.0023010219298083686,
+          "low": -0.00886717931147625,
+          "high": 0.004145673214789332,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "مين هو حمزة بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الله على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "bm25",
+      "perturbation": "dialect:levantine",
+      "n_queries": 702,
+      "modified_fraction": 0.7421652421652422,
+      "metrics": {
+        "recall@5": {
+          "value": 0.9045584045584045,
+          "low": 0.8817663817663818,
+          "high": 0.9259259259259259,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7740463754352643,
+          "low": 0.7474871823135713,
+          "high": 0.7989831349206349,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.8149788372857565,
+          "low": 0.7919168641279026,
+          "high": 0.8365871428181538,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.004273504273504274,
+          "low": -0.01282051282051282,
+          "high": 0.004273504273504274,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.0006297200741645188,
+          "low": -0.007548981368425812,
+          "high": 0.005999920861031968,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.00023482721094759807,
+          "low": -0.006877445933111276,
+          "high": 0.005831295189793911,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "مين هو حمزة بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الله على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "dense:multilingual-e5-small",
+      "perturbation": "arabizi",
+      "n_queries": 702,
+      "modified_fraction": 1.0,
+      "metrics": {
+        "recall@5": {
+          "value": 0.09401709401709402,
+          "low": 0.07264957264957266,
+          "high": 0.11538461538461539,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.055822932211821094,
+          "low": 0.043305733618233616,
+          "high": 0.06862371681816126,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.07604219944761799,
+          "low": 0.06128091647952436,
+          "high": 0.091232965436821,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.8048433048433048,
+          "low": -0.8347578347578347,
+          "high": -0.7749287749287749,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.6954252023696468,
+          "low": -0.7230021932799711,
+          "high": -0.6677156112920002,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.7211636056990476,
+          "low": -0.7475302977344312,
+          "high": -0.6958123461520755,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "mn hu 7mze bn 3bd ilm6lb?"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "bma w9fh rsul illh?"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "bma wsf rsoul illh 3la ?"
+        }
+      ]
+    },
+    {
+      "retriever": "dense:multilingual-e5-small",
+      "perturbation": "diacritics@0.4",
+      "n_queries": 702,
+      "modified_fraction": 0.9971509971509972,
+      "metrics": {
+        "recall@5": {
+          "value": 0.6267806267806267,
+          "low": 0.59255698005698,
+          "high": 0.6623931623931624,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.46083525527969976,
+          "low": 0.43059656649934425,
+          "high": 0.4942462719893275,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.5158985389522068,
+          "low": 0.4865467115050515,
+          "high": 0.5484466136205949,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.2720797720797721,
+          "low": -0.3091168091168091,
+          "high": -0.23646723646723647,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.2904128793017682,
+          "low": -0.32010111416361414,
+          "high": -0.25950057658390996,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.28130726619445884,
+          "low": -0.30860850102084897,
+          "high": -0.25184438981552765,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "مْنْ هو حمزةِ بنَ عُبدْ اَلمطلْب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بِماّ وصفه رُسوِل الُلُهُ؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بماُ وصف رّسولُ اللْه علىّ ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "dense:multilingual-e5-small",
+      "perturbation": "orthographic@0.5",
+      "n_queries": 702,
+      "modified_fraction": 0.9444444444444444,
+      "metrics": {
+        "recall@5": {
+          "value": 0.8333333333333334,
+          "low": 0.8062678062678063,
+          "high": 0.8618233618233618,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.6630460588793922,
+          "low": 0.6338041960611405,
+          "high": 0.6944392156197712,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.7144284811967224,
+          "low": 0.6875261083429598,
+          "high": 0.7433320454877719,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.06552706552706553,
+          "low": -0.08547008547008547,
+          "high": -0.04554843304843308,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.08820207570207571,
+          "low": -0.10751842807398362,
+          "high": -0.06727602258852258,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.08277732394994317,
+          "low": -0.10050140295862725,
+          "high": -0.06353738263118582,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "من هو حـمزه بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصـف رسول الـله علي ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "dense:multilingual-e5-small",
+      "perturbation": "keyboard_typo@0.2",
+      "n_queries": 702,
+      "modified_fraction": 0.6168091168091168,
+      "metrics": {
+        "recall@5": {
+          "value": 0.8632478632478633,
+          "low": 0.8376068376068376,
+          "high": 0.8903133903133903,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.6958248541581875,
+          "low": 0.6669368555826889,
+          "high": 0.7256386090761091,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.7478351976755016,
+          "low": 0.7217833774872622,
+          "high": 0.7736294145339953,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.03561253561253561,
+          "low": -0.04985754985754986,
+          "high": -0.022792022792022793,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.05542328042328042,
+          "low": -0.07017012051734274,
+          "high": -0.0397482250260028,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.049370607471163994,
+          "low": -0.06194451753188672,
+          "high": -0.036052296339648744,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "من هو حمزة بن بعد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول اله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الاه على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "dense:multilingual-e5-small",
+      "perturbation": "dialect:gulf",
+      "n_queries": 702,
+      "modified_fraction": 0.5256410256410257,
+      "metrics": {
+        "recall@5": {
+          "value": 0.8917378917378918,
+          "low": 0.8689458689458689,
+          "high": 0.915954415954416,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7436377922489034,
+          "low": 0.7144283198797088,
+          "high": 0.7705689809162031,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.7883424095189824,
+          "low": 0.7628616357888273,
+          "high": 0.8126346103629668,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.007122507122507123,
+          "low": -0.017094017094017096,
+          "high": 0.0014245014245014246,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.007610342332564555,
+          "low": -0.014869844661511328,
+          "high": -0.00018866164699498449,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.008863395627683157,
+          "low": -0.015257856646014213,
+          "high": -0.00229052603440218,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "منو حمزة بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الله على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "dense:multilingual-e5-small",
+      "perturbation": "dialect:egyptian",
+      "n_queries": 702,
+      "modified_fraction": 0.7606837606837606,
+      "metrics": {
+        "recall@5": {
+          "value": 0.8903133903133903,
+          "low": 0.8675213675213675,
+          "high": 0.9131054131054132,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7401669832225387,
+          "low": 0.7110031146836703,
+          "high": 0.7672984500067833,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.787387644518948,
+          "low": 0.762184900570218,
+          "high": 0.8110245319968519,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.008547008547008548,
+          "low": -0.017094017094017096,
+          "high": -0.0014245014245014246,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.011081151358929137,
+          "low": -0.020865865101976213,
+          "high": -0.0016328771537104877,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.009818160627717678,
+          "low": -0.017624528107082753,
+          "high": -0.002615014888121629,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "مين هو حمزة بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الله على ؟"
+        }
+      ]
+    },
+    {
+      "retriever": "dense:multilingual-e5-small",
+      "perturbation": "dialect:levantine",
+      "n_queries": 702,
+      "modified_fraction": 0.7421652421652422,
+      "metrics": {
+        "recall@5": {
+          "value": 0.8817663817663818,
+          "low": 0.8575498575498576,
+          "high": 0.905982905982906,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": 0.7236687695021028,
+          "low": 0.6963789258580926,
+          "high": 0.7514680419888754,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": 0.7718782688901893,
+          "low": 0.7473471821129949,
+          "high": 0.796054954926796,
+          "n": 702
+        }
+      },
+      "delta": {
+        "recall@5": {
+          "value": -0.017094017094017096,
+          "low": -0.02849002849002849,
+          "high": -0.007122507122507123,
+          "n": 702
+        },
+        "mrr@10": {
+          "value": -0.027579365079365082,
+          "low": -0.04069977219282775,
+          "high": -0.015423944625333516,
+          "n": 702
+        },
+        "ndcg@10": {
+          "value": -0.025327536256476345,
+          "low": -0.036301770527945386,
+          "high": -0.015426752645778577,
+          "n": 702
+        }
+      },
+      "examples": [
+        {
+          "clean": "من هو حمزة بن عبد المطلب؟",
+          "perturbed": "مين هو حمزة بن عبد المطلب؟"
+        },
+        {
+          "clean": "بما وصفه رسول الله؟",
+          "perturbed": "بما وصفه رسول الله؟"
+        },
+        {
+          "clean": "بما وصف رسول الله على ؟",
+          "perturbed": "بما وصف رسول الله على ؟"
+        }
+      ]
+    }
+  ]
+}

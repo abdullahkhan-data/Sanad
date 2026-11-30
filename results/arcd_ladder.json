@@ -1,0 +1,908 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "run_name": "arcd_ladder",
+    "sanad_version": "0.1.0",
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.5",
+      "pydantic": "2.14.4",
+      "sentence-transformers": "6.3.0",
+      "torch": "2.15.0",
+      "httpx": "0.29.0"
+    },
+    "git_sha": "ea5474319de36c5638e92e344daafd62d7ebfd3d",
+    "git_dirty": true,
+    "timestamp_utc": "2026-11-30T12:05:31+00:00",
+    "seed": 13,
+    "config_sha256": "77fc11f7bf0bd62b2945b0291a42fac2418c61f8e6f6bbd5e0974d6bfa9d40c6",
+    "dataset": {
+      "name": "arcd:validation",
+      "license": "MIT",
+      "source": "https://huggingface.co/datasets/hsseinmz/arcd",
+      "n_passages": 460,
+      "n_questions": 300
+    },
+    "models": {},
+    "llm_usage": {},
+    "duration_s": 2320.9
+  },
+  "config": {
+    "name": "arcd_ladder",
+    "description": "Step-by-step improvement of an Arabic retriever on clean and noisy ARCD queries.",
+    "seed": 13,
+    "dataset": {
+      "name": "arcd",
+      "split": "validation",
+      "corpus_splits": [
+        "train",
+        "validation"
+      ],
+      "max_questions": 300
+    },
+    "llm": {
+      "base_url": null,
+      "model": null,
+      "api_key_env": "SANAD_LLM_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 256,
+      "timeout_s": 180.0,
+      "max_retries": 2
+    },
+    "bootstrap_resamples": 1000,
+    "retrieval": null,
+    "robustness": null,
+    "ladder": {
+      "steps": [
+        {
+          "name": "1-bm25-raw",
+          "description": "BM25 on raw tokens (no normalization)",
+          "pipeline": {
+            "chunker": {
+              "kind": "none",
+              "max_chars": 800,
+              "overlap": 1
+            },
+            "retriever": {
+              "name": "bm25-raw",
+              "kind": "bm25",
+              "k1": 1.5,
+              "b": 0.75,
+              "analyzer": {
+                "normalization": {
+                  "unicode_nfkc": false,
+                  "strip_diacritics": false,
+                  "strip_tatweel": false,
+                  "unify_alef": false,
+                  "alef_maqsura_to_yaa": false,
+                  "taa_marbuta_to_haa": false,
+                  "unify_hamza_carriers": false,
+                  "digits_to_ascii": false,
+                  "lowercase_latin": false
+                },
+                "strip_definite_article": false,
+                "remove_stopwords": false
+              }
+            },
+            "reranker": null,
+            "query_processors": [],
+            "top_k": 4,
+            "min_score": null,
+            "input_guard": true,
+            "output_guard": true,
+            "min_grounding_overlap": 0.5,
+            "llm": {
+              "base_url": null,
+              "model": null,
+              "api_key_env": "SANAD_LLM_API_KEY",
+              "temperature": 0.0,
+              "max_tokens": 256,
+              "timeout_s": 180.0,
+              "max_retries": 2
+            }
+          }
+        },
+        {
+          "name": "2-normalize",
+          "description": "+ Arabic normalization and article stripping",
+          "pipeline": {
+            "chunker": {
+              "kind": "none",
+              "max_chars": 800,
+              "overlap": 1
+            },
+            "retriever": {
+              "name": null,
+              "kind": "bm25",
+              "k1": 1.5,
+              "b": 0.75,
+              "analyzer": {
+                "normalization": {
+                  "unicode_nfkc": true,
+                  "strip_diacritics": true,
+                  "strip_tatweel": true,
+                  "unify_alef": true,
+                  "alef_maqsura_to_yaa": true,
+                  "taa_marbuta_to_haa": true,
+                  "unify_hamza_carriers": false,
+                  "digits_to_ascii": true,
+                  "lowercase_latin": true
+                },
+                "strip_definite_article": true,
+                "remove_stopwords": false
+              }
+            },
+            "reranker": null,
+            "query_processors": [],
+            "top_k": 4,
+            "min_score": null,
+            "input_guard": true,
+            "output_guard": true,
+            "min_grounding_overlap": 0.5,
+            "llm": {
+              "base_url": null,
+              "model": null,
+              "api_key_env": "SANAD_LLM_API_KEY",
+              "temperature": 0.0,
+              "max_tokens": 256,
+              "timeout_s": 180.0,
+              "max_retries": 2
+            }
+          }
+        },
+        {
+          "name": "3-dense",
+          "description": "dense e5-small alone (for comparison)",
+          "pipeline": {
+            "chunker": {
+              "kind": "none",
+              "max_chars": 800,
+              "overlap": 1
+            },
+            "retriever": {
+              "name": null,
+              "kind": "dense",
+              "embedder": {
+                "kind": "sentence-transformers",
+                "model_name": "intfloat/multilingual-e5-small",
+                "query_prefix": "query: ",
+                "passage_prefix": "passage: ",
+                "batch_size": 32,
+                "device": "cpu",
+                "max_seq_length": 512,
+                "dim": 512
+              },
+              "store": {
+                "kind": "memory",
+                "collection": "sanad",
+                "url": null,
+                "path": null,
+                "dsn_env": "SANAD_PG_DSN",
+                "api_key_env": "SANAD_QDRANT_API_KEY"
+              }
+            },
+            "reranker": null,
+            "query_processors": [],
+            "top_k": 4,
+            "min_score": null,
+            "input_guard": true,
+            "output_guard": true,
+            "min_grounding_overlap": 0.5,
+            "llm": {
+              "base_url": null,
+              "model": null,
+              "api_key_env": "SANAD_LLM_API_KEY",
+              "temperature": 0.0,
+              "max_tokens": 256,
+              "timeout_s": 180.0,
+              "max_retries": 2
+            }
+          }
+        },
+        {
+          "name": "4-hybrid",
+          "description": "+ hybrid BM25 and e5 with RRF",
+          "pipeline": {
+            "chunker": {
+              "kind": "none",
+              "max_chars": 800,
+              "overlap": 1
+            },
+            "retriever": {
+              "name": null,
+              "kind": "hybrid",
+              "retrievers": [
+                {
+                  "name": null,
+                  "kind": "bm25",
+                  "k1": 1.5,
+                  "b": 0.75,
+                  "analyzer": {
+                    "normalization": {
+                      "unicode_nfkc": true,
+                      "strip_diacritics": true,
+                      "strip_tatweel": true,
+                      "unify_alef": true,
+                      "alef_maqsura_to_yaa": true,
+                      "taa_marbuta_to_haa": true,
+                      "unify_hamza_carriers": false,
+                      "digits_to_ascii": true,
+                      "lowercase_latin": true
+                    },
+                    "strip_definite_article": true,
+                    "remove_stopwords": false
+                  }
+                },
+                {
+                  "name": null,
+                  "kind": "dense",
+                  "embedder": {
+                    "kind": "sentence-transformers",
+                    "model_name": "intfloat/multilingual-e5-small",
+                    "query_prefix": "query: ",
+                    "passage_prefix": "passage: ",
+                    "batch_size": 32,
+                    "device": "cpu",
+                    "max_seq_length": 512,
+                    "dim": 512
+                  },
+                  "store": {
+                    "kind": "memory",
+                    "collection": "sanad",
+                    "url": null,
+                    "path": null,
+                    "dsn_env": "SANAD_PG_DSN",
+                    "api_key_env": "SANAD_QDRANT_API_KEY"
+                  }
+                }
+              ],
+              "fusion": "rrf",
+              "weights": null,
+              "rrf_k": 60,
+              "candidate_k": 50
+            },
+            "reranker": null,
+            "query_processors": [],
+            "top_k": 4,
+            "min_score": null,
+            "input_guard": true,
+            "output_guard": true,
+            "min_grounding_overlap": 0.5,
+            "llm": {
+              "base_url": null,
+              "model": null,
+              "api_key_env": "SANAD_LLM_API_KEY",
+              "temperature": 0.0,
+              "max_tokens": 256,
+              "timeout_s": 180.0,
+              "max_retries": 2
+            }
+          }
+        },
+        {
+          "name": "5-rerank",
+          "description": "+ cross-encoder reranking of the top 10",
+          "pipeline": {
+            "chunker": {
+              "kind": "none",
+              "max_chars": 800,
+              "overlap": 1
+            },
+            "retriever": {
+              "name": null,
+              "kind": "hybrid",
+              "retrievers": [
+                {
+                  "name": null,
+                  "kind": "bm25",
+                  "k1": 1.5,
+                  "b": 0.75,
+                  "analyzer": {
+                    "normalization": {
+                      "unicode_nfkc": true,
+                      "strip_diacritics": true,
+                      "strip_tatweel": true,
+                      "unify_alef": true,
+                      "alef_maqsura_to_yaa": true,
+                      "taa_marbuta_to_haa": true,
+                      "unify_hamza_carriers": false,
+                      "digits_to_ascii": true,
+                      "lowercase_latin": true
+                    },
+                    "strip_definite_article": true,
+                    "remove_stopwords": false
+                  }
+                },
+                {
+                  "name": null,
+                  "kind": "dense",
+                  "embedder": {
+                    "kind": "sentence-transformers",
+                    "model_name": "intfloat/multilingual-e5-small",
+                    "query_prefix": "query: ",
+                    "passage_prefix": "passage: ",
+                    "batch_size": 32,
+                    "device": "cpu",
+                    "max_seq_length": 512,
+                    "dim": 512
+                  },
+                  "store": {
+                    "kind": "memory",
+                    "collection": "sanad",
+                    "url": null,
+                    "path": null,
+                    "dsn_env": "SANAD_PG_DSN",
+                    "api_key_env": "SANAD_QDRANT_API_KEY"
+                  }
+                }
+              ],
+              "fusion": "rrf",
+              "weights": null,
+              "rrf_k": 60,
+              "candidate_k": 50
+            },
+            "reranker": {
+              "model_name": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+              "candidate_k": 10,
+              "device": "cpu",
+              "max_length": 256
+            },
+            "query_processors": [],
+            "top_k": 4,
+            "min_score": null,
+            "input_guard": true,
+            "output_guard": true,
+            "min_grounding_overlap": 0.5,
+            "llm": {
+              "base_url": null,
+              "model": null,
+              "api_key_env": "SANAD_LLM_API_KEY",
+              "temperature": 0.0,
+              "max_tokens": 256,
+              "timeout_s": 180.0,
+              "max_retries": 2
+            }
+          }
+        },
+        {
+          "name": "6-query-normalize",
+          "description": "+ Arabizi and dialect query normalization",
+          "pipeline": {
+            "chunker": {
+              "kind": "none",
+              "max_chars": 800,
+              "overlap": 1
+            },
+            "retriever": {
+              "name": null,
+              "kind": "hybrid",
+              "retrievers": [
+                {
+                  "name": null,
+                  "kind": "bm25",
+                  "k1": 1.5,
+                  "b": 0.75,
+                  "analyzer": {
+                    "normalization": {
+                      "unicode_nfkc": true,
+                      "strip_diacritics": true,
+                      "strip_tatweel": true,
+                      "unify_alef": true,
+                      "alef_maqsura_to_yaa": true,
+                      "taa_marbuta_to_haa": true,
+                      "unify_hamza_carriers": false,
+                      "digits_to_ascii": true,
+                      "lowercase_latin": true
+                    },
+                    "strip_definite_article": true,
+                    "remove_stopwords": false
+                  }
+                },
+                {
+                  "name": null,
+                  "kind": "dense",
+                  "embedder": {
+                    "kind": "sentence-transformers",
+                    "model_name": "intfloat/multilingual-e5-small",
+                    "query_prefix": "query: ",
+                    "passage_prefix": "passage: ",
+                    "batch_size": 32,
+                    "device": "cpu",
+                    "max_seq_length": 512,
+                    "dim": 512
+                  },
+                  "store": {
+                    "kind": "memory",
+                    "collection": "sanad",
+                    "url": null,
+                    "path": null,
+                    "dsn_env": "SANAD_PG_DSN",
+                    "api_key_env": "SANAD_QDRANT_API_KEY"
+                  }
+                }
+              ],
+              "fusion": "rrf",
+              "weights": null,
+              "rrf_k": 60,
+              "candidate_k": 50
+            },
+            "reranker": {
+              "model_name": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+              "candidate_k": 10,
+              "device": "cpu",
+              "max_length": 256
+            },
+            "query_processors": [
+              {
+                "kind": "arabizi_to_arabic"
+              },
+              {
+                "kind": "dialect_to_msa"
+              }
+            ],
+            "top_k": 4,
+            "min_score": null,
+            "input_guard": true,
+            "output_guard": true,
+            "min_grounding_overlap": 0.5,
+            "llm": {
+              "base_url": null,
+              "model": null,
+              "api_key_env": "SANAD_LLM_API_KEY",
+              "temperature": 0.0,
+              "max_tokens": 256,
+              "timeout_s": 180.0,
+              "max_retries": 2
+            }
+          }
+        }
+      ],
+      "noisy_perturbations": [
+        {
+          "kind": "arabizi"
+        },
+        {
+          "kind": "dialect",
+          "dialect": "gulf"
+        },
+        {
+          "kind": "dialect",
+          "dialect": "egyptian"
+        },
+        {
+          "kind": "dialect",
+          "dialect": "levantine"
+        },
+        {
+          "kind": "keyboard_typo",
+          "rate": 0.2
+        },
+        {
+          "kind": "diacritics",
+          "rate": 0.4
+        },
+        {
+          "kind": "orthographic",
+          "rate": 0.5
+        }
+      ],
+      "metrics": [
+        "recall@1",
+        "recall@5",
+        "mrr@10",
+        "ndcg@10"
+      ]
+    },
+    "faithfulness": null,
+    "rag_eval": null,
+    "injection": null
+  },
+  "ladder": {
+    "n_queries": 300,
+    "noisy_mix": [
+      "arabizi",
+      "dialect:gulf",
+      "dialect:egyptian",
+      "dialect:levantine",
+      "keyboard_typo@0.2",
+      "diacritics@0.4",
+      "orthographic@0.5"
+    ],
+    "rows": [
+      {
+        "step": "1-bm25-raw",
+        "description": "BM25 on raw tokens (no normalization)",
+        "retriever": "bm25-raw",
+        "clean": {
+          "recall@1": {
+            "value": 0.58,
+            "low": 0.5233333333333333,
+            "high": 0.6300833333333332,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.8433333333333334,
+            "low": 0.80325,
+            "high": 0.8833333333333333,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.6901521164021164,
+            "low": 0.6448662367724868,
+            "high": 0.7330215277777777,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.7326246465911318,
+            "low": 0.6906024246163526,
+            "high": 0.7740821795564907,
+            "n": 300
+          }
+        },
+        "noisy": {
+          "recall@1": {
+            "value": 0.35333333333333333,
+            "low": 0.3,
+            "high": 0.4066666666666667,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.58,
+            "low": 0.5265833333333333,
+            "high": 0.6333333333333333,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.45048015873015873,
+            "low": 0.4030639880952381,
+            "high": 0.5003137896825397,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.4884865721952719,
+            "low": 0.4408685774148253,
+            "high": 0.5363705179524045,
+            "n": 300
+          }
+        },
+        "delta_vs_previous": {}
+      },
+      {
+        "step": "2-normalize",
+        "description": "+ Arabic normalization and article stripping",
+        "retriever": "bm25",
+        "clean": {
+          "recall@1": {
+            "value": 0.6666666666666666,
+            "low": 0.61,
+            "high": 0.72,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.9266666666666666,
+            "low": 0.8933333333333333,
+            "high": 0.9533333333333334,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.776531746031746,
+            "low": 0.738331283068783,
+            "high": 0.8148458333333333,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.8197319644984016,
+            "low": 0.7868672156658788,
+            "high": 0.8505662497683044,
+            "n": 300
+          }
+        },
+        "noisy": {
+          "recall@1": {
+            "value": 0.5666666666666667,
+            "low": 0.5133333333333333,
+            "high": 0.6200833333333332,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.7833333333333333,
+            "low": 0.7366666666666667,
+            "high": 0.83,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.6606746031746032,
+            "low": 0.6122373677248677,
+            "high": 0.7069994047619048,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.6991799521292859,
+            "low": 0.653636874155887,
+            "high": 0.7428452398803979,
+            "n": 300
+          }
+        },
+        "delta_vs_previous": {
+          "clean:recall@1": 0.086667,
+          "clean:recall@5": 0.083333,
+          "clean:mrr@10": 0.08638,
+          "clean:ndcg@10": 0.087107,
+          "noisy:recall@1": 0.213333,
+          "noisy:recall@5": 0.203333,
+          "noisy:mrr@10": 0.210194,
+          "noisy:ndcg@10": 0.210693
+        }
+      },
+      {
+        "step": "3-dense",
+        "description": "dense e5-small alone (for comparison)",
+        "retriever": "dense:multilingual-e5-small",
+        "clean": {
+          "recall@1": {
+            "value": 0.6766666666666666,
+            "low": 0.6266666666666667,
+            "high": 0.73,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.9066666666666666,
+            "low": 0.8733333333333333,
+            "high": 0.94,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.7792208994708995,
+            "low": 0.7416186177248677,
+            "high": 0.8168769841269841,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.8198062293352172,
+            "low": 0.7878450480690649,
+            "high": 0.851702331384763,
+            "n": 300
+          }
+        },
+        "noisy": {
+          "recall@1": {
+            "value": 0.49666666666666665,
+            "low": 0.44333333333333336,
+            "high": 0.55,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.7366666666666667,
+            "low": 0.6866666666666666,
+            "high": 0.79,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.5990304232804232,
+            "low": 0.5535807539682539,
+            "high": 0.648893716931217,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.6421631085736283,
+            "low": 0.5987454469624452,
+            "high": 0.6903094534890055,
+            "n": 300
+          }
+        },
+        "delta_vs_previous": {
+          "clean:recall@1": 0.01,
+          "clean:recall@5": -0.02,
+          "clean:mrr@10": 0.002689,
+          "clean:ndcg@10": 0.000074,
+          "noisy:recall@1": -0.07,
+          "noisy:recall@5": -0.046667,
+          "noisy:mrr@10": -0.061644,
+          "noisy:ndcg@10": -0.057017
+        }
+      },
+      {
+        "step": "4-hybrid",
+        "description": "+ hybrid BM25 and e5 with RRF",
+        "retriever": "hybrid-rrf(bm25+dense:multilingual-e5-small)",
+        "clean": {
+          "recall@1": {
+            "value": 0.6966666666666667,
+            "low": 0.64,
+            "high": 0.75,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.9566666666666667,
+            "low": 0.93,
+            "high": 0.9766666666666667,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.81,
+            "low": 0.7727097222222222,
+            "high": 0.8433944444444446,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.8495714400758552,
+            "low": 0.8172299298190976,
+            "high": 0.8769122963051388,
+            "n": 300
+          }
+        },
+        "noisy": {
+          "recall@1": {
+            "value": 0.5433333333333333,
+            "low": 0.49,
+            "high": 0.6,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.7933333333333333,
+            "low": 0.7466666666666667,
+            "high": 0.8366666666666667,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.6533769841269842,
+            "low": 0.609997123015873,
+            "high": 0.6986800595238095,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.6971634163641607,
+            "low": 0.6548094224740235,
+            "high": 0.7391947146338859,
+            "n": 300
+          }
+        },
+        "delta_vs_previous": {
+          "clean:recall@1": 0.02,
+          "clean:recall@5": 0.05,
+          "clean:mrr@10": 0.030779,
+          "clean:ndcg@10": 0.029765,
+          "noisy:recall@1": 0.046667,
+          "noisy:recall@5": 0.056667,
+          "noisy:mrr@10": 0.054347,
+          "noisy:ndcg@10": 0.055
+        }
+      },
+      {
+        "step": "5-rerank",
+        "description": "+ cross-encoder reranking of the top 10",
+        "retriever": "hybrid-rrf(bm25+dense:multilingual-e5-small)+rerank:mmarco-mMiniLMv2-L12-H384-v1",
+        "clean": {
+          "recall@1": {
+            "value": 0.7366666666666667,
+            "low": 0.6865833333333333,
+            "high": 0.7833333333333333,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.9166666666666666,
+            "low": 0.8833333333333333,
+            "high": 0.9466666666666667,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.8180079365079365,
+            "low": 0.7808696428571428,
+            "high": 0.8531301587301587,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.8470664156924539,
+            "low": 0.8135743976956624,
+            "high": 0.8787853128739175,
+            "n": 300
+          }
+        },
+        "noisy": {
+          "recall@1": {
+            "value": 0.56,
+            "low": 0.5066666666666667,
+            "high": 0.6133333333333333,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.7733333333333333,
+            "low": 0.7266666666666667,
+            "high": 0.82,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.6544933862433863,
+            "low": 0.6090128637566138,
+            "high": 0.6980052579365079,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.6907874926290088,
+            "low": 0.6475351215669239,
+            "high": 0.7333889370667392,
+            "n": 300
+          }
+        },
+        "delta_vs_previous": {
+          "clean:recall@1": 0.04,
+          "clean:recall@5": -0.04,
+          "clean:mrr@10": 0.008008,
+          "clean:ndcg@10": -0.002505,
+          "noisy:recall@1": 0.016667,
+          "noisy:recall@5": -0.02,
+          "noisy:mrr@10": 0.001116,
+          "noisy:ndcg@10": -0.006376
+        }
+      },
+      {
+        "step": "6-query-normalize",
+        "description": "+ Arabizi and dialect query normalization",
+        "retriever": "hybrid-rrf(bm25+dense:multilingual-e5-small)+rerank:mmarco-mMiniLMv2-L12-H384-v1",
+        "clean": {
+          "recall@1": {
+            "value": 0.7366666666666667,
+            "low": 0.6865833333333333,
+            "high": 0.7833333333333333,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.9166666666666666,
+            "low": 0.8833333333333333,
+            "high": 0.9466666666666667,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.8178650793650794,
+            "low": 0.7805914682539682,
+            "high": 0.8531301587301587,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.8469188540024024,
+            "low": 0.8134663664536159,
+            "high": 0.8784938785360658,
+            "n": 300
+          }
+        },
+        "noisy": {
+          "recall@1": {
+            "value": 0.6366666666666667,
+            "low": 0.58,
+            "high": 0.6866666666666666,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.86,
+            "low": 0.8166666666666667,
+            "high": 0.9,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.7351600529100529,
+            "low": 0.6925821428571429,
+            "high": 0.7781889880952381,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.7729241432426612,
+            "low": 0.7335376009057898,
+            "high": 0.8117867629527391,
+            "n": 300
+          }
+        },
+        "delta_vs_previous": {
+          "clean:recall@1": 0.0,
+          "clean:recall@5": 0.0,
+          "clean:mrr@10": -0.000143,
+          "clean:ndcg@10": -0.000148,
+          "noisy:recall@1": 0.076667,
+          "noisy:recall@5": 0.086667,
+          "noisy:mrr@10": 0.080667,
+          "noisy:ndcg@10": 0.082137
+        }
+      }
+    ]
+  }
+}

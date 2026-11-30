@@ -193,7 +193,7 @@ def collect_metadata(
     run_name: str, seed: int, config: dict[str, Any], dataset: dict[str, Any]
 ) -> RunMetadata:
     sha = _git("rev-parse", "HEAD")
-    status = _git("status", "--porcelain") if sha else None
+    status = _git("status", "--porcelain", "--untracked-files=no") if sha else None
     config_json = json.dumps(config, sort_keys=True, ensure_ascii=False, default=str)
     return RunMetadata(
         run_name=run_name,
