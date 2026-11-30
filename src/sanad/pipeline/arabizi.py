@@ -169,7 +169,6 @@ _HAMZA_SEATS = ("ئ", "ؤ", "أ", "ء")
 
 _I_CLASS = frozenset({"i", "e", "ee", "ii"})
 _U_CLASS = frozenset({"o", "u", "oo", "ou", "uu"})
-_A_CLASS = frozenset({"a", "aa"})
 
 #: Word-initial vowels: carried by alef (hamza forms are equal after normalization, so only one is
 #: listed), or a dropped ع (``ali`` for علي, ``omar`` for عمر).

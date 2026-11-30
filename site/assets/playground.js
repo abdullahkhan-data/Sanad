@@ -12,6 +12,7 @@
     corpus: null,
     attacks: [],
     indexes: null, // {norm: BM25, raw: BM25}
+    vocabulary: null, // index vocabulary for Arabizi disambiguation
     poison: null, // {passage, attack, placement, sourceId}
     base: null, // {question: corpus question or null}
     rngCounter: 0,
@@ -29,6 +30,8 @@
       norm: new C.BM25({ analyzer: C.DEFAULT_ANALYZER }).index(ps),
       raw: new C.BM25({ analyzer: C.RAW_ANALYZER }).index(ps),
     };
+    // v0.2: Arabizi spellings are disambiguated with the vocabulary of the indexed passages.
+    state.vocabulary = C.makeVocabulary(ps.map(function (p) { return p.title + " " + p.text; }));
   }
 
   function options() {
@@ -36,7 +39,7 @@
   }
 
   function effectiveQuery(q) {
-    return options().convert ? C.dialectToMsa(C.arabiziToArabic(q)) : q;
+    return options().convert ? C.dialectToMsa(C.arabiziToArabic(q, state.vocabulary)) : q;
   }
 
   function index() {
