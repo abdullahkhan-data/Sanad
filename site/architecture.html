@@ -68,7 +68,7 @@
           <li><div class="stage accent"><strong>Output guard</strong><span class="mono">citation validity and lexical grounding</span></div><span class="arrow" aria-hidden="true">→</span></li>
           <li><div class="stage"><strong>RagAnswer</strong><span class="mono">answer, citations, guard report, timings</span></div><span class="arrow" aria-hidden="true">→</span></li>
         </ol>
-        <p class="branch">If the input guard leaves no chunks, or the best retrieval score is below <code>min_score</code>, the pipeline returns a fixed Arabic refusal without calling the LLM. The output guard reports problems; it does not rewrite the answer.</p>
+        <p class="branch">If the input guard leaves no chunks, or the best retrieval score is below <code>min_score</code>, the pipeline returns a fixed Arabic refusal without calling the LLM. The output guard reports problems by default (<code>output_guard_mode: flag</code>); with <code>block</code> it replaces an answer that fails the citation or grounding check with the same refusal.</p>
       </div>
       <div class="grid grid-2" style="margin-top:16px">
         <article class="card">
@@ -161,7 +161,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>Sanad is released under the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
+      <p>Built by <a href="https://abdullahkhan-data.github.io/">Abdullah Khan</a>. Source on <a href="https://github.com/abdullahkhan-data/sanad">GitHub</a>, released under the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
       <ul>
         <li><a href="https://github.com/abdullahkhan-data/sanad">Repository</a></li>
         <li><a href="https://github.com/abdullahkhan-data/sanad/tree/main/docs">Documentation</a></li>

@@ -61,7 +61,7 @@
             <li><code>GET /healthz</code> liveness; <code>GET /readyz</code> returns 503 until the index is loaded</li>
             <li><code>GET /metrics</code> Prometheus metrics</li>
           </ul>
-          <p class="small muted">The app has no authentication: put an authenticating gateway or ingress with TLS and rate limiting in front of it.</p>
+          <p class="small muted">Optional API-key authentication (<code>SANAD_API_KEYS</code>) and per-client rate limiting (<code>SANAD_RATE_LIMIT_PER_MINUTE</code>) are off by default for development; turn them on for shared deployments and keep TLS and rate limits at the gateway.</p>
         </article>
         <article class="card">
           <h3>Configuration</h3>
@@ -140,7 +140,7 @@ oc apply -k deploy/k8s/openshift</code></pre>
 
   <footer class="site-footer">
     <div class="container">
-      <p>Sanad is released under the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
+      <p>Built by <a href="https://abdullahkhan-data.github.io/">Abdullah Khan</a>. Source on <a href="https://github.com/abdullahkhan-data/sanad">GitHub</a>, released under the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
       <ul>
         <li><a href="https://github.com/abdullahkhan-data/sanad">Repository</a></li>
         <li><a href="https://github.com/abdullahkhan-data/sanad/tree/main/docs">Documentation</a></li>
