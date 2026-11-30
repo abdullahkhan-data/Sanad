@@ -16,12 +16,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from sanad.data.schema import Passage
 from sanad.llm.client import ChatClient, LLMConfig
+from sanad.pipeline.arabizi import CorpusVocabulary
 from sanad.pipeline.chunking import ChunkerConfig, chunk_corpus, make_chunker
 from sanad.pipeline.generation import REFUSAL, GroundedGenerator
 from sanad.pipeline.guardrails import GuardMode, GuardReport, InputGuard, OutputGuard
 from sanad.pipeline.query import (
     ArabiziToArabic,
     DialectToMSA,
+    LegacyArabiziToArabic,
     LLMQueryRewriter,
     QueryProcessor,
     QueryProcessorConfig,
@@ -126,6 +128,11 @@ class RagPipeline:
         self.retriever.index(chunks)
         self.chunks = {c.id: c for c in chunks}
         self.parent = parent
+        aware = [p for p in self.query_processors if isinstance(p, ArabiziToArabic)]
+        if any(p.use_index_vocabulary for p in aware):
+            vocabulary = CorpusVocabulary.from_texts(f"{c.title} {c.text}" for c in chunks)
+            for processor in aware:
+                processor.use_vocabulary(vocabulary)
         return len(chunks)
 
     def process_query(self, question: str) -> str:
@@ -188,7 +195,9 @@ class RagPipeline:
 
 def _processor(config: QueryProcessorConfig, client: ChatClient | None) -> QueryProcessor:
     if config.kind == "arabizi_to_arabic":
-        return ArabiziToArabic()
+        if config.arabizi_version == "0.1":
+            return LegacyArabiziToArabic()
+        return ArabiziToArabic(use_index_vocabulary=config.use_index_vocabulary)
     if config.kind == "dialect_to_msa":
         return DialectToMSA()
     if client is None:
