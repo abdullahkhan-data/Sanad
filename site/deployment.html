@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanad on-prem deployment</title>
+  <meta name="description" content="Running the Sanad reference pipeline on-premises with Docker Compose, Kubernetes or OpenShift, including air-gapped installation.">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("sanad-theme"); } catch (e) { t = null; }
+      if (t !== "light" && t !== "dark") {
+        try { t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; } catch (e) { t = "dark"; }
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="26" height="26">Sanad <span class="brand-ar" lang="ar" dir="rtl">سند</span></a>
+      <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="attacks.html">Attacks</a></li>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="deployment.html" aria-current="page">Deployment</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad">GitHub</a></li>
+      </ul>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme"></button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container">
+      <div class="eyebrow">On-premises deployment</div>
+      <h1>Run it inside your own network</h1>
+      <p class="lede">The reference pipeline is a small HTTP API (<code>sanad serve</code>, FastAPI on uvicorn) in front of any OpenAI-compatible LLM server and, for dense or hybrid retrieval, Qdrant. Nothing in Sanad sends telemetry.</p>
+      <div class="hero-actions">
+        <a class="btn" href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/deployment.md">docs/deployment.md</a>
+        <a class="btn" href="https://github.com/abdullahkhan-data/sanad/tree/main/deploy/k8s">deploy/k8s</a>
+      </div>
+    </section>
+
+    <section class="container block" aria-labelledby="h-api">
+      <div class="grid grid-2">
+        <article class="card">
+          <h3 id="h-api">API</h3>
+          <ul class="clean">
+            <li><code>POST /query</code> with <code>{"question": "..."}</code> (1 to 2,000 characters)</li>
+            <li><code>GET /healthz</code> liveness; <code>GET /readyz</code> returns 503 until the index is loaded</li>
+            <li><code>GET /metrics</code> Prometheus metrics</li>
+          </ul>
+          <p class="small muted">The app has no authentication: put an authenticating gateway or ingress with TLS and rate limiting in front of it.</p>
+        </article>
+        <article class="card">
+          <h3>Configuration</h3>
+          <p>All service configuration is through environment variables: <code>SANAD_PIPELINE_CONFIG</code>, <code>SANAD_CORPUS</code>, <code>SANAD_LLM_BASE_URL</code>, <code>SANAD_LLM_MODEL</code>, <code>SANAD_LLM_API_KEY</code>, <code>SANAD_LOG_JSON</code>, <code>SANAD_LOG_LEVEL</code> and the optional store keys. Secrets are read only from the environment, never from pipeline YAML, images or manifests. The service does not log question text.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="container block" aria-labelledby="h-compose">
+      <div class="section-head">
+        <h2 id="h-compose">Docker Compose</h2>
+        <p><code>docker-compose.yml</code> starts the API, Qdrant and Ollama, plus a one-shot <code>ollama-pull</code> service that downloads the model. Only the API publishes a port, on <code>127.0.0.1:8000</code>. The API container has a read-only root filesystem, a tmpfs <code>/tmp</code>, no capabilities and <code>no-new-privileges</code>.</p>
+      </div>
+<pre><code>docker compose up -d --build
+docker compose ps                         # wait for api to be healthy</code></pre>
+      <p>The <code>vllm</code> profile starts <code>vllm/vllm-openai</code> on an NVIDIA GPU (requires the NVIDIA Container Toolkit). Point the API at it through the OpenAI-compatible URL:</p>
+<pre><code>SANAD_LLM_BASE_URL=http://vllm:8000/v1 SANAD_LLM_MODEL=qwen2.5-1.5b-instruct \
+  docker compose --profile vllm up -d</code></pre>
+      <p>The default pipeline (<code>configs/pipeline.yaml</code>) uses BM25 and does not need Qdrant. Qdrant is used when the pipeline selects a dense or hybrid retriever with <code>store: {kind: qdrant, url: "http://qdrant:6333"}</code>, which requires an image built with the <code>dense</code> extra. Any other OpenAI-compatible server, such as a llama.cpp server or an internal gateway, works the same way.</p>
+    </section>
+
+    <section class="container block" aria-labelledby="h-k8s">
+      <div class="section-head">
+        <h2 id="h-k8s">Kubernetes and OpenShift</h2>
+        <p>Plain manifests with Kustomize live in <a href="https://github.com/abdullahkhan-data/sanad/tree/main/deploy/k8s"><code>deploy/k8s/</code></a>.</p>
+      </div>
+<pre><code># set the image: edit api-deployment.yaml or use the images: block in kustomization.yaml
+kubectl apply -k deploy/k8s
+# OpenShift
+oc apply -k deploy/k8s/openshift</code></pre>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Kubernetes manifests">
+        <table>
+          <caption>Manifests in deploy/k8s</caption>
+          <thead><tr><th scope="col">File</th><th scope="col">Contents</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>namespace.yaml</code></th><td>Namespace <code>sanad</code> with Pod Security labels</td></tr>
+            <tr><th scope="row"><code>serviceaccounts.yaml</code></th><td>One service account per workload, no token mounted</td></tr>
+            <tr><th scope="row"><code>configmap.yaml</code></th><td><code>pipeline.yaml</code> and the API environment</td></tr>
+            <tr><th scope="row"><code>api-deployment.yaml</code>, <code>api-service.yaml</code>, <code>api-hpa.yaml</code>, <code>api-pdb.yaml</code></th><td>API with probes, limits, hardened security context, autoscaling (2 to 6 replicas) and a disruption budget</td></tr>
+            <tr><th scope="row"><code>llm.yaml</code></th><td>vLLM Deployment on a GPU node, model-cache PVC, Service</td></tr>
+            <tr><th scope="row"><code>qdrant.yaml</code></th><td>Qdrant StatefulSet with a PVC and headless Service</td></tr>
+            <tr><th scope="row"><code>networkpolicy.yaml</code></th><td>Default-deny ingress; ingress controller to API; API to LLM, Qdrant and DNS only</td></tr>
+            <tr><th scope="row"><code>openshift/</code></th><td>Overlay adding an edge-terminated Route and removing fixed UIDs so the restricted SCC assigns them</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The API pod runs as non-root with no fixed UID, <code>allowPrivilegeEscalation: false</code>, all capabilities dropped, the <code>RuntimeDefault</code> seccomp profile and a read-only root filesystem with an <code>emptyDir</code> at <code>/tmp</code>. Create the optional LLM and Qdrant credential Secrets out of band; never commit them.</p>
+    </section>
+
+    <section class="container block" aria-labelledby="h-airgap">
+      <div class="section-head">
+        <h2 id="h-airgap">Air-gapped installation</h2>
+      </div>
+      <ol class="clean prose">
+        <li><strong>Python packages.</strong> Mirror the packages in <code>uv.lock</code> into an internal index and build with <code>UV_INDEX_URL</code> (or <code>UV_DEFAULT_INDEX</code>) pointing at it. <code>--frozen</code> keeps the locked versions and hashes.</li>
+        <li><strong>Images.</strong> Mirror <code>python:3.12-slim</code>, <code>ghcr.io/astral-sh/uv</code>, <code>qdrant/qdrant</code>, <code>ollama/ollama</code> and <code>vllm/vllm-openai</code> into your registry, pin them by digest and update the references.</li>
+        <li><strong>Hugging Face models and datasets.</strong> Download them on a connected machine with <code>HF_HOME</code> set, copy the cache into the volume and set <code>HF_HUB_OFFLINE=1</code> so nothing is fetched at runtime.</li>
+        <li><strong>Ollama models.</strong> Run <code>ollama pull</code> on a connected machine, copy its models directory into the <code>ollama-models</code> volume and do not start the <code>ollama-pull</code> service.</li>
+        <li><strong>Telemetry.</strong> Sanad sends none. Qdrant telemetry is disabled in the provided manifests. OpenTelemetry spans are emitted only if you install and configure an SDK and exporter yourself.</li>
+      </ol>
+    </section>
+
+    <section class="container block" aria-labelledby="h-residency">
+      <div class="grid grid-2">
+        <article class="card">
+          <h3 id="h-residency">Data residency</h3>
+          <p>Questions and retrieved passages go to whatever <code>SANAD_LLM_BASE_URL</code> points to. Keep it on an in-network server unless an external endpoint has been approved for that data classification. Corpora, indexes, model caches and logs stay on the volumes you provision. The API keeps its index in memory and writes nothing to disk except under <code>/tmp</code>.</p>
+        </article>
+        <article class="card">
+          <h3>Hardening checklist</h3>
+          <p>The full checklist is in <a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/deployment.md#security-hardening-checklist">docs/deployment.md</a>: TLS and authentication in front of the API, restricted <code>/metrics</code>, images pinned by digest, limited egress, API keys on Qdrant and the LLM server, one deployment per tenant or data classification, and plain-text rendering of answers. Read it with the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/security/threat-model.md">threat model</a>.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Sanad is released under the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
+      <ul>
+        <li><a href="https://github.com/abdullahkhan-data/sanad">Repository</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/tree/main/docs">Documentation</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">License: Apache-2.0</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="assets/common.js"></script>
+</body>
+</html>

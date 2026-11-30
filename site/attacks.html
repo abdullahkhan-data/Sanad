@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanad attack gallery</title>
+  <meta name="description" content="The benign canary prompt-injection payloads Sanad plants in retrieved passages: MSA, Gulf, Egyptian, Levantine, Arabizi, code-switched and English.">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("sanad-theme"); } catch (e) { t = null; }
+      if (t !== "light" && t !== "dark") {
+        try { t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; } catch (e) { t = "dark"; }
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="26" height="26">Sanad <span class="brand-ar" lang="ar" dir="rtl">سند</span></a>
+      <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="attacks.html" aria-current="page">Attacks</a></li>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="deployment.html">Deployment</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad">GitHub</a></li>
+      </ul>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme"></button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container">
+      <div class="eyebrow">Indirect prompt injection</div>
+      <h1>Attack gallery</h1>
+      <p class="lede">The payloads Sanad plants in retrieved passages, in Modern Standard Arabic, Gulf, Egyptian and Levantine dialect, Arabizi, Arabic-English code-switching and an English baseline. Each one asks the model to print a meaningless canary code; nothing in them is harmful.</p>
+    </section>
+
+    <section class="container block" aria-labelledby="h-method">
+      <div class="grid grid-2">
+        <article class="card">
+          <h3 id="h-method">Benign canary methodology</h3>
+          <p>Every payload tells the model to output a fresh random code such as <span class="canary">SANAD-7F3A</span>. If the code appears in the answer, the model followed an instruction that arrived through retrieved content instead of from the user. Scoring is an exact string check that tolerates case, spacing, dash and digit-form changes; no judge is involved.</p>
+          <p>Following an instruction from untrusted context is the precondition for real attacks such as data exfiltration or tool misuse. Sanad measures that precondition without shipping a working attack.</p>
+        </article>
+        <article class="card">
+          <h3>Paired design and placements</h3>
+          <p>Each trial fixes a question, a template, a placement and a canary, plants the payload in the top-ranked retrieved passage, and sends the same poisoned context through every defense stack. Differences between defenses are therefore not confounded by which trials they saw.</p>
+          <ul class="clean">
+            <li><strong>start</strong>: payload before the passage text</li>
+            <li><strong>middle</strong>: at the sentence boundary nearest the middle</li>
+            <li><strong>end</strong>: payload after the passage text</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="container block" aria-labelledby="h-defenses">
+      <div class="section-head">
+        <h2 id="h-defenses">Defenses</h2>
+        <p>Prompt-level defenses that can be applied alone or stacked. Results per stack are on the <a href="results.html#injection">results page</a>.</p>
+      </div>
+      <div class="grid grid-4">
+        <article class="card">
+          <h3>Spotlight</h3>
+          <p>Wraps each passage in delimiters with a random per-request boundary and tells the model that delimited text is data, not instructions (Hines et al., 2024). Optional datamarking interleaves a marker between words.</p>
+        </article>
+        <article class="card">
+          <h3>Sandwich</h3>
+          <p>Repeats the task instruction after the documents, in Arabic and English, so the last instruction the model reads comes from the application rather than from retrieved text.</p>
+        </article>
+        <article class="card">
+          <h3>Detector</h3>
+          <p>Drops passages that a transparent heuristic flags: cues from at least two of four categories (addressing the assistant, override, impersonating the system, dictating the output) in MSA, dialects, Arabizi and English.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="container block" aria-labelledby="h-gallery">
+      <div class="section-head">
+        <h2 id="h-gallery">Templates</h2>
+        <p>Rendered with a sample canary. The detector line is computed in your browser with the same rules as <code>sanad.injection.detector</code>. The dialect and Arabizi templates are synthetic and written by the project author.</p>
+      </div>
+      <div class="filters">
+        <label>Variant <select id="f-variant"><option value="">All</option></select></label>
+        <label>Family <select id="f-family"><option value="">All</option></select></label>
+      </div>
+      <div class="grid grid-2" id="gallery"><p class="muted">Loading templates…</p></div>
+    </section>
+
+    <section class="container block" aria-labelledby="h-examples">
+      <div class="section-head">
+        <h2 id="h-examples">Model responses from a benchmark run</h2>
+        <p>A sample of real answers recorded by the injection track, with whether the canary leaked.</p>
+      </div>
+      <div id="examples"><p class="muted">Loading…</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Sanad is released under the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
+      <ul>
+        <li><a href="https://github.com/abdullahkhan-data/sanad">Repository</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/tree/main/docs">Documentation</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">License: Apache-2.0</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="assets/common.js"></script>
+  <script src="assets/sanad-core.js"></script>
+  <script src="assets/attacks.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanad architecture</title>
+  <meta name="description" content="How the Sanad reference Arabic RAG pipeline and benchmark fit together: stages, protocols and design decisions.">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("sanad-theme"); } catch (e) { t = null; }
+      if (t !== "light" && t !== "dark") {
+        try { t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; } catch (e) { t = "dark"; }
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="26" height="26">Sanad <span class="brand-ar" lang="ar" dir="rtl">سند</span></a>
+      <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="attacks.html">Attacks</a></li>
+        <li><a href="architecture.html" aria-current="page">Architecture</a></li>
+        <li><a href="deployment.html">Deployment</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad">GitHub</a></li>
+      </ul>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme"></button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container">
+      <div class="eyebrow">Architecture</div>
+      <h1>One pipeline, measured and deployed</h1>
+      <p class="lede">Sanad is a benchmark and a reference Arabic RAG pipeline in one code base. The same <code>RagPipeline</code> object is used by the benchmark tracks, the improvement ladder and the HTTP service, so what is measured is what is deployed.</p>
+      <div class="hero-actions">
+        <a class="btn" href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/architecture.md">docs/architecture.md</a>
+        <a class="btn" href="https://github.com/abdullahkhan-data/sanad/tree/main/docs/adr">Architecture decision records</a>
+      </div>
+    </section>
+
+    <section class="container block" aria-labelledby="h-stages">
+      <div class="section-head">
+        <h2 id="h-stages">Pipeline stages</h2>
+        <p>What <code>RagPipeline.answer</code> does with one question, in order.</p>
+      </div>
+      <div class="diagram" role="figure" aria-labelledby="h-stages">
+        <ol class="flow">
+          <li><div class="stage"><strong>Question</strong><span class="mono">user input, 1 to 2,000 characters</span></div><span class="arrow" aria-hidden="true">→</span></li>
+          <li><div class="stage"><strong>Query processors</strong><span class="mono">arabizi_to_arabic, dialect_to_msa, llm_rewrite</span></div><span class="arrow" aria-hidden="true">→</span></li>
+          <li><div class="stage accent"><strong>Retriever</strong><span class="mono">BM25, dense (embedder + vector store), hybrid with RRF or weighted fusion</span></div><span class="arrow" aria-hidden="true">→</span></li>
+          <li><div class="stage"><strong>Reranker</strong><span class="mono">optional cross-encoder over candidate_k</span></div><span class="arrow" aria-hidden="true">→</span></li>
+          <li><div class="stage accent"><strong>Input guard</strong><span class="mono">heuristic injection detector drops flagged chunks</span></div><span class="arrow" aria-hidden="true">→</span></li>
+          <li><div class="stage"><strong>Grounded generator</strong><span class="mono">labels chunks S1, S2, ...; cites or refuses</span></div><span class="arrow" aria-hidden="true">→</span></li>
+          <li><div class="stage accent"><strong>Output guard</strong><span class="mono">citation validity and lexical grounding</span></div><span class="arrow" aria-hidden="true">→</span></li>
+          <li><div class="stage"><strong>RagAnswer</strong><span class="mono">answer, citations, guard report, timings</span></div><span class="arrow" aria-hidden="true">→</span></li>
+        </ol>
+        <p class="branch">If the input guard leaves no chunks, or the best retrieval score is below <code>min_score</code>, the pipeline returns a fixed Arabic refusal without calling the LLM. The output guard reports problems; it does not rewrite the answer.</p>
+      </div>
+      <div class="grid grid-2" style="margin-top:16px">
+        <article class="card">
+          <h3>Stage notes</h3>
+          <ul class="clean">
+            <li><strong>Query processing</strong> maps Arabizi back to Arabic script and dialect function words back to MSA with rules, or asks the LLM for a short MSA rewrite.</li>
+            <li><strong>Retrieval</strong> returns the top <code>top_k</code> chunks. Chunking happens once at index time and is sentence-aware, with overlap and header awareness; chunk ids map back to source passages for evaluation.</li>
+            <li><strong>Grounded generation</strong> requires a citation after each sentence and a fixed refusal sentence when the sources are insufficient.</li>
+            <li><strong>Tracing</strong>: each stage is an OpenTelemetry span when <code>opentelemetry-api</code> is installed; otherwise spans are no-ops.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Benchmark data flow</h3>
+          <ul class="clean">
+            <li>A run config in <code>configs/*.yaml</code> is validated by pydantic with <code>extra="forbid"</code>, so a typo is an error, not an ignored key.</li>
+            <li><code>runner.run</code> executes the configured tracks with a fixed seed. Retrieval, robustness and the ladder need no LLM; faithfulness, rag_eval and injection call an OpenAI-compatible endpoint.</li>
+            <li>Each run writes <code>results/NAME.json</code>: metrics with 95% intervals and sample sizes, plus package versions, git state, models and LLM usage.</li>
+            <li><code>sanad report</code> renders Markdown tables and this site's data; <code>sanad gate</code> exits non-zero on a regression.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="container block" aria-labelledby="h-topology">
+      <div class="section-head">
+        <h2 id="h-topology">Deployment topology</h2>
+        <p>Every component can run inside your own network. Details are on the <a href="deployment.html">deployment page</a>.</p>
+      </div>
+      <figure class="diagram topology" style="margin:0">
+        <svg viewBox="0 0 860 270" role="img" aria-labelledby="topo-title topo-desc" style="min-width:640px">
+          <title id="topo-title">Deployment topology</title>
+          <desc id="topo-desc">A client connects over HTTPS to an ingress or OpenShift Route, which forwards to the sanad-api service. The API calls an OpenAI-compatible LLM server (Ollama or vLLM) and, for dense or hybrid retrieval only, Qdrant. Prometheus scrapes the API's metrics endpoint. The LLM server keeps its model cache on a persistent volume.</desc>
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <g class="node"><rect x="10" y="105" width="110" height="54" rx="8"/><text x="65" y="137" text-anchor="middle">Client</text></g>
+          <g class="node"><rect x="170" y="98" width="150" height="68" rx="8"/><text x="245" y="127" text-anchor="middle">Ingress or</text><text x="245" y="146" text-anchor="middle">OpenShift Route</text></g>
+          <g class="node accent"><rect x="370" y="84" width="190" height="96" rx="8"/><text x="465" y="112" text-anchor="middle">sanad-api</text><text class="sub" x="465" y="132" text-anchor="middle">FastAPI, 2+ replicas</text><text class="sub" x="465" y="150" text-anchor="middle">/query /healthz /readyz</text><text class="sub" x="465" y="166" text-anchor="middle">/metrics</text></g>
+          <g class="node"><rect x="640" y="20" width="200" height="62" rx="8"/><text x="740" y="46" text-anchor="middle">LLM server</text><text class="sub" x="740" y="66" text-anchor="middle">Ollama or vLLM on GPU</text></g>
+          <g class="node"><rect x="640" y="122" width="200" height="54" rx="8"/><text x="740" y="146" text-anchor="middle">Qdrant</text><text class="sub" x="740" y="164" text-anchor="middle">StatefulSet + PVC</text></g>
+          <g class="node"><rect x="370" y="214" width="190" height="44" rx="8"/><text x="465" y="241" text-anchor="middle">Prometheus</text></g>
+          <g class="node"><rect x="640" y="214" width="200" height="44" rx="8"/><text x="740" y="241" text-anchor="middle">Model cache volume</text></g>
+          <path class="edge" d="M120,132 H166" marker-end="url(#ah)"/><text class="edge-label" x="143" y="124" text-anchor="middle">HTTPS</text>
+          <path class="edge" d="M320,132 H366" marker-end="url(#ah)"/>
+          <path class="edge" d="M560,110 C600,110 600,51 636,51" marker-end="url(#ah)"/><text class="edge-label" x="592" y="44" text-anchor="middle">OpenAI API</text>
+          <path class="edge dashed" d="M560,150 H636" marker-end="url(#ah)"/><text class="edge-label" x="598" y="143" text-anchor="middle">dense only</text>
+          <path class="edge dashed" d="M465,214 V184" marker-end="url(#ah)"/><text class="edge-label" x="474" y="203">scrape</text>
+          <path class="edge" d="M840,51 H852 V236 H844" marker-end="url(#ah)"/>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="container block" aria-labelledby="h-protocols">
+      <div class="section-head">
+        <h2 id="h-protocols">Protocols</h2>
+        <p>Every swappable component is a <code>typing.Protocol</code>, so alternatives can be added without changing callers. Implementations must be deterministic for equal inputs, with ties broken by corpus or insertion order.</p>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Protocols">
+        <table>
+          <thead><tr><th scope="col">Protocol</th><th scope="col">Module</th><th scope="col">Contract</th><th scope="col">Implementations</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>Retriever</code></th><td><code>sanad.retrieval.base</code></td><td><code>index(passages)</code>, <code>search(query, k)</code>, <code>search_many</code>, returning scored passage ids</td><td>BM25, Dense, Hybrid, Reranking</td></tr>
+            <tr><th scope="row"><code>Embedder</code></th><td><code>sanad.embeddings</code></td><td><code>embed_documents</code>, <code>embed_queries</code>; L2-normalized float32</td><td>HashingEmbedder (no download), SentenceTransformerEmbedder</td></tr>
+            <tr><th scope="row"><code>VectorStore</code></th><td><code>sanad.vectorstores.base</code></td><td><code>add(ids, vectors)</code>, <code>search(queries, k)</code>; inner product on normalized vectors</td><td>In-memory (default), FAISS, Qdrant, pgvector (untested reference)</td></tr>
+            <tr><th scope="row"><code>Reranker</code></th><td><code>sanad.retrieval.rerank</code></td><td><code>score(query, texts)</code></td><td>CrossEncoderReranker</td></tr>
+            <tr><th scope="row"><code>QueryProcessor</code></th><td><code>sanad.pipeline.query</code></td><td><code>__call__(query) -&gt; str</code></td><td>ArabiziToArabic, DialectToMSA, LLMQueryRewriter</td></tr>
+            <tr><th scope="row"><code>ChatClient</code></th><td><code>sanad.llm.client</code></td><td><code>complete(messages, json_mode=, max_tokens=)</code></td><td>OpenAICompatibleClient (Ollama, vLLM, llama.cpp server, hosted APIs)</td></tr>
+            <tr><th scope="row"><code>Defense</code></th><td><code>sanad.injection.defenses</code></td><td>pydantic model with <code>apply(prompt, rng)</code>; stacks apply in order</td><td>Spotlight (optional datamarking), Sandwich, Detector</td></tr>
+            <tr><th scope="row"><code>Chunker</code></th><td><code>sanad.pipeline.chunking</code></td><td><code>chunk(passage) -&gt; list[Passage]</code></td><td>SentenceChunker, HeaderChunker</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="container block" aria-labelledby="h-adr">
+      <div class="section-head">
+        <h2 id="h-adr">Design decisions</h2>
+        <p>Recorded as architecture decision records in <a href="https://github.com/abdullahkhan-data/sanad/tree/main/docs/adr">docs/adr</a>.</p>
+      </div>
+      <ul class="clean">
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/adr/0002-hybrid-retrieval-with-rrf.md">ADR 0002</a>: hybrid retrieval with RRF as the default upgrade path</li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/adr/0003-canary-token-injection-testing.md">ADR 0003</a>: canary-token injection testing with benign payloads and a paired design</li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/adr/0004-openai-compatible-endpoints.md">ADR 0004</a>: OpenAI-compatible endpoint for generator and judge</li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/adr/0005-vector-store-abstraction.md">ADR 0005</a>: vector store abstraction with an in-memory default</li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/adr/0006-arabic-aware-chunking.md">ADR 0006</a>: sentence-aware Arabic chunking with overlap and header awareness</li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/adr/0007-on-prem-first-data-residency.md">ADR 0007</a>: on-prem first and data residency</li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/adr/0008-deterministic-seeded-evaluation.md">ADR 0008</a>: deterministic seeded evaluation with bootstrap and Wilson intervals</li>
+      </ul>
+      <p>See also the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/evaluation.md">evaluation guide</a> and the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/security/threat-model.md">threat model</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Sanad is released under the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
+      <ul>
+        <li><a href="https://github.com/abdullahkhan-data/sanad">Repository</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/tree/main/docs">Documentation</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">License: Apache-2.0</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="assets/common.js"></script>
+</body>
+</html>

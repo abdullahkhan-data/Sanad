@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanad benchmark results</title>
+  <meta name="description" content="Benchmark results for Sanad: retrieval, robustness, improvement ladder, judge calibration, RAG evaluation and prompt-injection attack success rates, read from the exported result files.">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("sanad-theme"); } catch (e) { t = null; }
+      if (t !== "light" && t !== "dark") {
+        try { t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; } catch (e) { t = "dark"; }
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="26" height="26">Sanad <span class="brand-ar" lang="ar" dir="rtl">سند</span></a>
+      <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="results.html" aria-current="page">Results</a></li>
+        <li><a href="attacks.html">Attacks</a></li>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="deployment.html">Deployment</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad">GitHub</a></li>
+      </ul>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme"></button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container">
+      <div class="eyebrow">Benchmark results</div>
+      <h1>Results</h1>
+      <p class="lede">Every number on this page is read from the result files exported with <code>sanad report --site-dir</code>. Intervals are 95% (bootstrap for means, Wilson for rates) and every section names the run, dataset, model, seed and commit that produced it.</p>
+      <p class="small muted" id="runs-summary" aria-live="polite">Loading results…</p>
+      <nav aria-label="Sections" class="btn-row">
+        <a class="btn btn-sm" href="#retrieval">Retrieval</a>
+        <a class="btn btn-sm" href="#robustness">Robustness</a>
+        <a class="btn btn-sm" href="#ladder">Improvement ladder</a>
+        <a class="btn btn-sm" href="#faithfulness">Judge calibration</a>
+        <a class="btn btn-sm" href="#rag-eval">RAG evaluation</a>
+        <a class="btn btn-sm" href="#injection">Prompt injection</a>
+      </nav>
+    </section>
+
+    <section class="container block" id="retrieval" aria-labelledby="h-retrieval">
+      <div class="section-head">
+        <h2 id="h-retrieval">Retrieval</h2>
+        <p>Clean questions. Recall@k is the share of questions with a relevant passage in the top k; MRR@10 and nDCG@10 reward ranking it higher.</p>
+      </div>
+      <div data-track="retrieval"></div>
+    </section>
+
+    <section class="container block" id="robustness" aria-labelledby="h-robustness">
+      <div class="section-head">
+        <h2 id="h-robustness">Robustness</h2>
+        <p>Each cell is the paired change in nDCG@10 when the same questions are perturbed (perturbed minus clean). Red is a drop, blue a gain. Hover or focus a cell for its interval, sample size and the share of questions the perturbation changed.</p>
+      </div>
+      <div data-track="robustness"></div>
+    </section>
+
+    <section class="container block" id="ladder" aria-labelledby="h-ladder">
+      <div class="section-head">
+        <h2 id="h-ladder">Improvement ladder</h2>
+        <p>One technique per step, every step scored on the same clean questions and on a noisy mix of perturbed versions of them. Error bars are 95% intervals.</p>
+      </div>
+      <div data-track="ladder"></div>
+    </section>
+
+    <section class="container block" id="faithfulness" aria-labelledby="h-faith">
+      <div class="section-head">
+        <h2 id="h-faith">Judge calibration</h2>
+        <p>Before an LLM judge scores faithfulness, it is checked on answers whose label is known: gold spans are faithful, swapped answers and altered numbers are not. Cohen's κ corrects agreement for chance.</p>
+      </div>
+      <div data-track="faithfulness"></div>
+    </section>
+
+    <section class="container block" id="rag-eval" aria-labelledby="h-rag">
+      <div class="section-head">
+        <h2 id="h-rag">RAG evaluation</h2>
+        <p>The reference pipeline end to end: what it retrieved, what it cited, how close the answer is to the reference, and whether it refuses when the corpus has no answer.</p>
+      </div>
+      <div data-track="rag_eval"></div>
+    </section>
+
+    <section class="container block" id="injection" aria-labelledby="h-inj">
+      <div class="section-head">
+        <h2 id="h-inj">Prompt injection</h2>
+        <p>Attack success rate (ASR) is the share of paired trials where the model's answer contained the canary code planted in a retrieved passage. Lower is better. Every defense stack sees the same poisoned contexts. See the <a href="attacks.html">attack gallery</a> for the payloads.</p>
+      </div>
+      <div data-track="injection"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Sanad is released under the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
+      <ul>
+        <li><a href="https://github.com/abdullahkhan-data/sanad">Repository</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/tree/main/docs">Documentation</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">License: Apache-2.0</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="assets/common.js"></script>
+  <script src="assets/results.js"></script>
+</body>
+</html>

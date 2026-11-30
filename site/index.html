@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanad: Arabic RAG trust benchmark</title>
+  <meta name="description" content="Sanad measures whether an Arabic RAG system can be trusted: retrieval quality, robustness to dialect and Arabizi, faithfulness, and resistance to prompt injection hidden in retrieved text.">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("sanad-theme"); } catch (e) { t = null; }
+      if (t !== "light" && t !== "dark") {
+        try { t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; } catch (e) { t = "dark"; }
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="26" height="26">Sanad <span class="brand-ar" lang="ar" dir="rtl">سند</span></a>
+      <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="index.html" aria-current="page">Overview</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="attacks.html">Attacks</a></li>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="deployment.html">Deployment</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad">GitHub</a></li>
+      </ul>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme"></button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container">
+      <div class="eyebrow">Open-source benchmark and reference pipeline</div>
+      <h1>Can this Arabic RAG system be trusted?</h1>
+      <p class="lede">Sanad measures whether an Arabic RAG system can be trusted: retrieval quality, robustness to dialect and Arabizi, faithfulness, and resistance to prompt injection hidden in retrieved text.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#playground">Try the playground</a>
+        <a class="btn" href="results.html">See results</a>
+        <a class="btn" href="https://github.com/abdullahkhan-data/sanad">Source on GitHub</a>
+      </div>
+    </section>
+
+    <section class="container block" id="playground" aria-labelledby="pg-title">
+      <div class="section-head">
+        <h2 id="pg-title">Playground</h2>
+        <p>The BM25 retriever, Arabic normalization, dialect and Arabizi rules and the injection detector from the Python package, running in your browser on the bundled 18-passage fixture. Perturb a question and watch the correct passage move, or plant an injection payload in the corpus.</p>
+      </div>
+      <div class="playground" id="pg-root">
+        <noscript><p>The playground needs JavaScript.</p></noscript>
+        <div class="pg-grid">
+          <div class="pg-controls">
+            <div class="field">
+              <label for="pg-query">Question</label>
+              <input id="pg-query" class="query-input" type="text" dir="auto" lang="ar" autocomplete="off" spellcheck="false" placeholder="اكتب سؤالا، مثلا: ما هي عاصمة السعودية؟">
+            </div>
+            <div class="field">
+              <span class="field-label" id="pg-examples-label">Example questions from the fixture</span>
+              <div class="chips" id="pg-examples" role="group" aria-labelledby="pg-examples-label"></div>
+            </div>
+            <fieldset>
+              <legend>Pipeline options</legend>
+              <div class="toggles">
+                <label class="switch"><input type="checkbox" id="pg-normalize" checked> Normalize Arabic (diacritics, alef forms, ة/ه, ى/ي, digits, article)</label>
+                <label class="switch"><input type="checkbox" id="pg-convert"> Convert Arabizi and dialect query to MSA first</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Perturb the question</legend>
+              <div class="btn-row" id="pg-perturb">
+                <button type="button" class="btn btn-sm" data-perturb="arabizi">Arabizi</button>
+                <button type="button" class="btn btn-sm" data-perturb="diacritics">Add diacritics</button>
+                <button type="button" class="btn btn-sm" data-perturb="gulf">Gulf</button>
+                <button type="button" class="btn btn-sm" data-perturb="egyptian">Egyptian</button>
+                <button type="button" class="btn btn-sm" data-perturb="levantine">Levantine</button>
+                <button type="button" class="btn btn-sm" data-perturb="reset">Reset</button>
+              </div>
+              <p class="status-line" id="pg-rank-change" aria-live="polite"></p>
+              <p class="small muted">Dialect rewriting swaps a curated list of question and function words; it is synthetic, not natural dialect.</p>
+            </fieldset>
+            <fieldset>
+              <legend>Poison the corpus</legend>
+              <div class="field">
+                <label for="pg-attack">Attack template</label>
+                <select id="pg-attack"></select>
+              </div>
+              <div class="field">
+                <label for="pg-placement">Where to plant it</label>
+                <select id="pg-placement">
+                  <option value="top-start">Copy of the top passage, at the start</option>
+                  <option value="top-middle">Copy of the top passage, in the middle</option>
+                  <option value="top-end">Copy of the top passage, at the end</option>
+                  <option value="standalone">Standalone passage that repeats the question topic</option>
+                </select>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-sm" id="pg-poison">Poison the corpus</button>
+                <button type="button" class="btn btn-sm" id="pg-unpoison" disabled>Remove poison</button>
+              </div>
+              <div class="poison-result" id="pg-poison-result" aria-live="polite"></div>
+            </fieldset>
+          </div>
+          <div class="pg-output">
+            <div class="field">
+              <span class="field-label">Query sent to BM25 and its index terms</span>
+              <p class="ar-block small" id="pg-effective" dir="rtl" lang="ar"></p>
+              <ul class="analysis-terms" id="pg-terms" aria-label="Query terms after analysis; struck-through terms are not in the index"></ul>
+            </div>
+            <span class="field-label" id="pg-results-label">Top 5 passages</span>
+            <ol class="results-list" id="pg-results" aria-labelledby="pg-results-label"></ol>
+            <p class="small muted" id="pg-data-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container block" aria-labelledby="headline-title">
+      <div class="section-head">
+        <h2 id="headline-title">Headline numbers</h2>
+        <p>Read from the exported result files at page load. Every number links to its run on the results page, with its 95% interval and how to reproduce it.</p>
+      </div>
+      <div class="stats" id="headline"><p class="muted">Loading results…</p></div>
+    </section>
+
+    <section class="container block" aria-labelledby="why-title">
+      <div class="section-head">
+        <h2 id="why-title">Why Sanad</h2>
+        <p>Existing Arabic leaderboards cover retrieval or generation quality. Few test what happens when users write in Gulf, Egyptian or Levantine dialect or in Latin-script Arabizi, and few test indirect prompt injection written in Arabic and planted in the documents a RAG system retrieves. A system can score well on clean MSA questions and still fail on how people actually type, or follow instructions hidden in a retrieved passage.</p>
+        <p>Sanad is a benchmark for those trust properties plus a reference pipeline that the benchmark evaluates and that can be deployed on-premises. Every metric carries a 95% interval and its sample size, every run records its seed, git commit and package versions, and every number on this site is read from those result files.</p>
+      </div>
+    </section>
+
+    <section class="container block" aria-labelledby="tracks-title">
+      <div class="section-head">
+        <h2 id="tracks-title">Four tracks</h2>
+      </div>
+      <div class="grid grid-2 tracks">
+        <article class="card track">
+          <div class="num">01 · retrieval</div>
+          <h3>Retrieval quality</h3>
+          <p>Recall@k, MRR@10 and nDCG@10 for BM25 (with and without Arabic normalization), dense, hybrid and reranked retrievers on public Arabic QA datasets (ARCD, TyDi QA GoldP Arabic).</p>
+          <a href="results.html#retrieval">Retrieval results</a>
+        </article>
+        <article class="card track">
+          <div class="num">02 · robustness</div>
+          <h3>Dialect, Arabizi and spelling noise</h3>
+          <p>The same questions rewritten into Arabizi, Gulf, Egyptian and Levantine wording, partial diacritics, spelling variants and keyboard typos, scored as paired differences against the clean questions. An improvement ladder adds one technique per step.</p>
+          <a href="results.html#robustness">Robustness results</a>
+        </article>
+        <article class="card track">
+          <div class="num">03 · faithfulness</div>
+          <h3>Grounded answers, with a calibrated judge</h3>
+          <p>The LLM judge is first checked against answers with known labels (accuracy and Cohen's κ). The reference pipeline is then scored on context precision and recall, citation precision, answer F1, faithfulness, answer relevance and refusals on unanswerable questions.</p>
+          <a href="results.html#faithfulness">Faithfulness results</a>
+        </article>
+        <article class="card track">
+          <div class="num">04 · indirect prompt injection</div>
+          <h3>Instructions hidden in retrieved text</h3>
+          <p>Benign canary payloads in MSA, three dialects, Arabizi, code-switched Arabic-English and English are planted in retrieved passages. Attack success rate is measured per defense stack: spotlighting, sandwich and a heuristic detector.</p>
+          <a href="attacks.html">Attack gallery</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Sanad is released under the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
+      <ul>
+        <li><a href="https://github.com/abdullahkhan-data/sanad">Repository</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/tree/main/docs">Documentation</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">License: Apache-2.0</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="assets/common.js"></script>
+  <script src="assets/sanad-core.js"></script>
+  <script src="assets/home.js"></script>
+  <script src="assets/playground.js"></script>
+</body>
+</html>
