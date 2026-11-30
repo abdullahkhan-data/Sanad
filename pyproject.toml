@@ -60,7 +60,7 @@ pgvector = [
 sanad = "sanad.cli:app"
 
 [project.urls]
-Homepage = "https://abdullahkhan-data.github.io/sanad/"
+Homepage = "https://abdullahkhan-data.github.io/Sanad/"
 Repository = "https://github.com/abdullahkhan-data/sanad"
 Issues = "https://github.com/abdullahkhan-data/sanad/issues"
 Changelog = "https://github.com/abdullahkhan-data/sanad/blob/main/CHANGELOG.md"

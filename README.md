@@ -11,7 +11,7 @@ its sources (and can the LLM judge checking that be trusted), and does the model
 instructions planted in retrieved documents. Everything runs on-prem against any
 OpenAI-compatible endpoint (Ollama, vLLM).
 
-**Live demo: <https://abdullahkhan-data.github.io/sanad/>**, with an in-browser playground (the
+**Live demo: <https://abdullahkhan-data.github.io/Sanad/>**, with an in-browser playground (the
 Arabic normalizer, BM25 and injection detector ported to JavaScript), the full results and an
 attack gallery.
 
