@@ -27,6 +27,19 @@ console = Console()
 ResultsDir = Annotated[Path, typer.Argument(help="Directory of result JSON files.")]
 
 
+def _utf8_stdio() -> None:
+    """Make stdout/stderr UTF-8 so Arabic text and symbols such as Δ can be printed.
+
+    Windows consoles and redirected output default to a legacy code page (e.g. cp1252), where
+    printing a report raised UnicodeEncodeError after the result file had been written.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "")
+        reconfigure = getattr(stream, "reconfigure", None)
+        if encoding != "utf8" and callable(reconfigure):
+            reconfigure(encoding="utf-8", errors="replace")
+
+
 def _setup_logging(verbose: bool) -> None:
     logging.basicConfig(
         level=logging.DEBUG if verbose else logging.INFO,
@@ -41,6 +54,7 @@ def _setup_logging(verbose: bool) -> None:
 def _main(
     version: Annotated[bool, typer.Option("--version", help="Show the version and exit.")] = False,
 ) -> None:
+    _utf8_stdio()
     if version:
         console.print(f"sanad {__version__}")
         raise typer.Exit

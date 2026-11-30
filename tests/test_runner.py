@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from sanad.cli import app
+from sanad.cli import _utf8_stdio, app
 from sanad.config import RunConfig, load_config
 from sanad.gate import compare
 from sanad.report import core_data, export_site_data, render_markdown
@@ -265,3 +265,23 @@ def test_cli_small_commands(tmp_path: Path) -> None:
     )
     assert asked.exit_code == 0, asked.output
     assert json.loads(asked.output)["contexts"][0]["id"] == "p11"
+
+
+class _LegacyStream:
+    """Stands in for a Windows console stream with a cp1252 encoding."""
+
+    def __init__(self, encoding: str) -> None:
+        self.encoding = encoding
+        self.reconfigured: dict[str, str] | None = None
+
+    def reconfigure(self, **kwargs: str) -> None:
+        self.reconfigured = kwargs
+
+
+def test_cli_switches_legacy_console_encoding_to_utf8(monkeypatch: pytest.MonkeyPatch) -> None:
+    legacy, utf8 = _LegacyStream("cp1252"), _LegacyStream("UTF-8")
+    monkeypatch.setattr("sys.stdout", legacy)
+    monkeypatch.setattr("sys.stderr", utf8)
+    _utf8_stdio()
+    assert legacy.reconfigured == {"encoding": "utf-8", "errors": "replace"}
+    assert utf8.reconfigured is None
