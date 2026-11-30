@@ -21,8 +21,12 @@ htmlcov/
 .env.*
 !.env.example
 
-# Local data, model caches and scratch runs (datasets are downloaded, never committed)
-/data/
+# Local data, model caches and scratch runs (datasets are downloaded, never committed;
+# the hand-written Arabizi evaluation sets in data/ are the exception)
+/data/*
+!/data/README.md
+!/data/arabizi_gold.jsonl
+!/data/arcd_arabizi_independent.jsonl
 /.cache/
 results/scratch/
 *.parquet

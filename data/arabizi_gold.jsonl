@@ -1,0 +1,188 @@
+{"id": "g001", "arabizi": "el ma6ar", "arabic": "المطار", "variety": "msa", "split": "dev"}
+{"id": "g002", "arabizi": "al-madina al-munawwara", "arabic": "المدينة المنورة", "variety": "msa", "split": "test"}
+{"id": "g003", "arabizi": "jami3at el malik sa3ud", "arabic": "جامعة الملك سعود", "variety": "msa", "split": "dev"}
+{"id": "g004", "arabizi": "ma hiya 3asimat misr", "arabic": "ما هي عاصمة مصر", "variety": "msa", "split": "test"}
+{"id": "g005", "arabizi": "man huwa mo2asses el dawla el 3uthmaniyya", "arabic": "من هو مؤسس الدولة العثمانية", "variety": "msa", "split": "dev"}
+{"id": "g006", "arabizi": "kam 3adad sukkan el riyad", "arabic": "كم عدد سكان الرياض", "variety": "msa", "split": "test"}
+{"id": "g007", "arabizi": "mata ta2assasat jami3at el dowal el 3arabiyya", "arabic": "متى تأسست جامعة الدول العربية", "variety": "msa", "split": "dev"}
+{"id": "g008", "arabizi": "ayna yaqa3 nahr el neel", "arabic": "أين يقع نهر النيل", "variety": "msa", "split": "test"}
+{"id": "g009", "arabizi": "esh-shams wel qamar", "arabic": "الشمس والقمر", "variety": "msa", "split": "dev"}
+{"id": "g010", "arabizi": "is-salamu 3alaykum", "arabic": "السلام عليكم", "variety": "msa", "split": "test"}
+{"id": "g011", "arabizi": "et-tayyara wislat", "arabic": "الطيارة وصلت", "variety": "gulf", "split": "dev"}
+{"id": "g012", "arabizi": "al 7arb al 3alamiyya al thaniya", "arabic": "الحرب العالمية الثانية", "variety": "msa", "split": "test"}
+{"id": "g013", "arabizi": "tarikh el andalus", "arabic": "تاريخ الأندلس", "variety": "msa", "split": "dev"}
+{"id": "g014", "arabizi": "kitab el aghani", "arabic": "كتاب الأغاني", "variety": "msa", "split": "test"}
+{"id": "g015", "arabizi": "madinat makka el mukarrama", "arabic": "مدينة مكة المكرمة", "variety": "msa", "split": "dev"}
+{"id": "g016", "arabizi": "ar-ra2ees al amriki", "arabic": "الرئيس الأمريكي", "variety": "msa", "split": "test"}
+{"id": "g017", "arabizi": "al-qur2an al-karim", "arabic": "القرآن الكريم", "variety": "msa", "split": "dev"}
+{"id": "g018", "arabizi": "fi 3ahd el dawla el umawiyya", "arabic": "في عهد الدولة الأموية", "variety": "msa", "split": "test"}
+{"id": "g019", "arabizi": "el-ba7r el a7mar", "arabic": "البحر الأحمر", "variety": "msa", "split": "dev"}
+{"id": "g020", "arabizi": "jazirat el 3arab", "arabic": "جزيرة العرب", "variety": "msa", "split": "test"}
+{"id": "g021", "arabizi": "el khalij el 3arabi", "arabic": "الخليج العربي", "variety": "msa", "split": "dev"}
+{"id": "g022", "arabizi": "ma3rakat badr", "arabic": "معركة بدر", "variety": "msa", "split": "test"}
+{"id": "g023", "arabizi": "al mamlaka al 3arabiyya al sa3udiyya", "arabic": "المملكة العربية السعودية", "variety": "msa", "split": "dev"}
+{"id": "g024", "arabizi": "wizarat el ta3leem", "arabic": "وزارة التعليم", "variety": "msa", "split": "test"}
+{"id": "g025", "arabizi": "mustashfa el malik faisal", "arabic": "مستشفى الملك فيصل", "variety": "msa", "split": "dev"}
+{"id": "g026", "arabizi": "el ma7kama el 3ulya", "arabic": "المحكمة العليا", "variety": "msa", "split": "test"}
+{"id": "g027", "arabizi": "mas2alat el 7udood", "arabic": "مسألة الحدود", "variety": "msa", "split": "dev"}
+{"id": "g028", "arabizi": "so2al 3an el iqtisad", "arabic": "سؤال عن الاقتصاد", "variety": "msa", "split": "test"}
+{"id": "g029", "arabizi": "el 6aqs el yawm", "arabic": "الطقس اليوم", "variety": "msa", "split": "dev"}
+{"id": "g030", "arabizi": "dar al 7ikma", "arabic": "دار الحكمة", "variety": "msa", "split": "test"}
+{"id": "g031", "arabizi": "ibn sina", "arabic": "ابن سينا", "variety": "msa", "split": "dev"}
+{"id": "g032", "arabizi": "abu bakr el siddiq", "arabic": "أبو بكر الصديق", "variety": "msa", "split": "test"}
+{"id": "g033", "arabizi": "3umar ibn el khattab", "arabic": "عمر بن الخطاب", "variety": "msa", "split": "dev"}
+{"id": "g034", "arabizi": "salah ed-din el ayyoubi", "arabic": "صلاح الدين الأيوبي", "variety": "msa", "split": "test"}
+{"id": "g035", "arabizi": "el qahira", "arabic": "القاهرة", "variety": "msa", "split": "dev"}
+{"id": "g036", "arabizi": "dimashq", "arabic": "دمشق", "variety": "msa", "split": "test"}
+{"id": "g037", "arabizi": "baghdad", "arabic": "بغداد", "variety": "msa", "split": "dev"}
+{"id": "g038", "arabizi": "bayrut", "arabic": "بيروت", "variety": "msa", "split": "test"}
+{"id": "g039", "arabizi": "el kuwait", "arabic": "الكويت", "variety": "msa", "split": "dev"}
+{"id": "g040", "arabizi": "jidda", "arabic": "جدة", "variety": "msa", "split": "test"}
+{"id": "g041", "arabizi": "makka", "arabic": "مكة", "variety": "msa", "split": "dev"}
+{"id": "g042", "arabizi": "el madina", "arabic": "المدينة", "variety": "msa", "split": "test"}
+{"id": "g043", "arabizi": "el 6a2if", "arabic": "الطائف", "variety": "msa", "split": "dev"}
+{"id": "g044", "arabizi": "abha", "arabic": "أبها", "variety": "msa", "split": "test"}
+{"id": "g045", "arabizi": "el dammam", "arabic": "الدمام", "variety": "msa", "split": "dev"}
+{"id": "g046", "arabizi": "tabuk", "arabic": "تبوك", "variety": "msa", "split": "test"}
+{"id": "g047", "arabizi": "3aseer", "arabic": "عسير", "variety": "msa", "split": "dev"}
+{"id": "g048", "arabizi": "najd", "arabic": "نجد", "variety": "msa", "split": "test"}
+{"id": "g049", "arabizi": "el 7ijaz", "arabic": "الحجاز", "variety": "msa", "split": "dev"}
+{"id": "g050", "arabizi": "el ma3rifa", "arabic": "المعرفة", "variety": "msa", "split": "test"}
+{"id": "g051", "arabizi": "el 3ilm noor", "arabic": "العلم نور", "variety": "msa", "split": "dev"}
+{"id": "g052", "arabizi": "el lugha el 3arabiyya", "arabic": "اللغة العربية", "variety": "msa", "split": "test"}
+{"id": "g053", "arabizi": "qawa3id el na7w", "arabic": "قواعد النحو", "variety": "msa", "split": "dev"}
+{"id": "g054", "arabizi": "el shi3r el jahili", "arabic": "الشعر الجاهلي", "variety": "msa", "split": "test"}
+{"id": "g055", "arabizi": "el mutanabbi", "arabic": "المتنبي", "variety": "msa", "split": "dev"}
+{"id": "g056", "arabizi": "ta3reef el dimuqratiyya", "arabic": "تعريف الديمقراطية", "variety": "msa", "split": "test"}
+{"id": "g057", "arabizi": "el ta2meen el 9i77i", "arabic": "التأمين الصحي", "variety": "gulf", "split": "dev"}
+{"id": "g058", "arabizi": "3amaliyyat el ta6weer", "arabic": "عمليات التطوير", "variety": "msa", "split": "test"}
+{"id": "g059", "arabizi": "el bank el markazi", "arabic": "البنك المركزي", "variety": "msa", "split": "dev"}
+{"id": "g060", "arabizi": "barnamaj el ta3awun", "arabic": "برنامج التعاون", "variety": "msa", "split": "test"}
+{"id": "g061", "arabizi": "ma3na kalimat 7urriyya", "arabic": "معنى كلمة حرية", "variety": "msa", "split": "dev"}
+{"id": "g062", "arabizi": "ashhar el kutub", "arabic": "أشهر الكتب", "variety": "msa", "split": "test"}
+{"id": "g063", "arabizi": "aqdam jami3a fi el 3alam", "arabic": "أقدم جامعة في العالم", "variety": "msa", "split": "dev"}
+{"id": "g064", "arabizi": "a6wal nahr fil 3alam", "arabic": "أطول نهر في العالم", "variety": "msa", "split": "test"}
+{"id": "g065", "arabizi": "a3la qimma jabaliyya", "arabic": "أعلى قمة جبلية", "variety": "msa", "split": "dev"}
+{"id": "g066", "arabizi": "kayfa a7sul 3ala ta2sheera", "arabic": "كيف أحصل على تأشيرة", "variety": "msa", "split": "test"}
+{"id": "g067", "arabizi": "shuroo6 el qubool", "arabic": "شروط القبول", "variety": "msa", "split": "dev"}
+{"id": "g068", "arabizi": "maw3id el imti7an", "arabic": "موعد الامتحان", "variety": "msa", "split": "test"}
+{"id": "g069", "arabizi": "nata2ij el imti7anat", "arabic": "نتائج الامتحانات", "variety": "msa", "split": "dev"}
+{"id": "g070", "arabizi": "ra2s el sana", "arabic": "رأس السنة", "variety": "msa", "split": "test"}
+{"id": "g071", "arabizi": "shahr ramadan", "arabic": "شهر رمضان", "variety": "msa", "split": "dev"}
+{"id": "g072", "arabizi": "3eed el fi6r", "arabic": "عيد الفطر", "variety": "msa", "split": "test"}
+{"id": "g073", "arabizi": "el 7ajj wel 3umra", "arabic": "الحج والعمرة", "variety": "msa", "split": "dev"}
+{"id": "g074", "arabizi": "9alat el jum3a", "arabic": "صلاة الجمعة", "variety": "gulf", "split": "test"}
+{"id": "g075", "arabizi": "el masjid el 7aram", "arabic": "المسجد الحرام", "variety": "msa", "split": "dev"}
+{"id": "g076", "arabizi": "qubbat el sakhra", "arabic": "قبة الصخرة", "variety": "msa", "split": "test"}
+{"id": "g077", "arabizi": "el ahram", "arabic": "الأهرام", "variety": "msa", "split": "dev"}
+{"id": "g078", "arabizi": "nahr dijla wel furat", "arabic": "نهر دجلة والفرات", "variety": "msa", "split": "test"}
+{"id": "g079", "arabizi": "el ru2ya", "arabic": "الرؤية", "variety": "msa", "split": "dev"}
+{"id": "g080", "arabizi": "el bee2a", "arabic": "البيئة", "variety": "msa", "split": "test"}
+{"id": "g081", "arabizi": "shlonak", "arabic": "شلونك", "variety": "gulf", "split": "dev"}
+{"id": "g082", "arabizi": "wain ri7t", "arabic": "وين رحت", "variety": "gulf", "split": "test"}
+{"id": "g083", "arabizi": "wesh tabi", "arabic": "وش تبي", "variety": "gulf", "split": "dev"}
+{"id": "g084", "arabizi": "abi aroo7 el ma6ar", "arabic": "أبي أروح المطار", "variety": "gulf", "split": "test"}
+{"id": "g085", "arabizi": "ya36eek el 3afya", "arabic": "يعطيك العافية", "variety": "gulf", "split": "dev"}
+{"id": "g086", "arabizi": "allah ysallmak", "arabic": "الله يسلمك", "variety": "gulf", "split": "test"}
+{"id": "g087", "arabizi": "wayed zain", "arabic": "وايد زين", "variety": "gulf", "split": "dev"}
+{"id": "g088", "arabizi": "ba3dain", "arabic": "بعدين", "variety": "gulf", "split": "test"}
+{"id": "g089", "arabizi": "el 7een", "arabic": "الحين", "variety": "gulf", "split": "dev"}
+{"id": "g090", "arabizi": "ween el 9aydaliyya", "arabic": "وين الصيدلية", "variety": "gulf", "split": "test"}
+{"id": "g091", "arabizi": "3indi maw3id fil mustashfa", "arabic": "عندي موعد في المستشفى", "variety": "gulf", "split": "dev"}
+{"id": "g092", "arabizi": "kam el si3r", "arabic": "كم السعر", "variety": "gulf", "split": "test"}
+{"id": "g093", "arabizi": "yalla nrou7", "arabic": "يلا نروح", "variety": "gulf", "split": "dev"}
+{"id": "g094", "arabizi": "3a6ni ragmak", "arabic": "عطني رقمك", "variety": "gulf", "split": "test"}
+{"id": "g095", "arabizi": "gahwa 3arabiyya", "arabic": "قهوة عربية", "variety": "gulf", "split": "dev"}
+{"id": "g096", "arabizi": "el gabila", "arabic": "القبيلة", "variety": "gulf", "split": "test"}
+{"id": "g097", "arabizi": "6ayyib", "arabic": "طيب", "variety": "gulf", "split": "dev"}
+{"id": "g098", "arabizi": "mo mushkila", "arabic": "مو مشكلة", "variety": "gulf", "split": "test"}
+{"id": "g099", "arabizi": "shfeek", "arabic": "شفيك", "variety": "gulf", "split": "dev"}
+{"id": "g100", "arabizi": "7ayyak allah", "arabic": "حياك الله", "variety": "gulf", "split": "test"}
+{"id": "g101", "arabizi": "el 9ub7", "arabic": "الصبح", "variety": "gulf", "split": "dev"}
+{"id": "g102", "arabizi": "9aba7 el khair", "arabic": "صباح الخير", "variety": "gulf", "split": "test"}
+{"id": "g103", "arabizi": "masa2 el noor", "arabic": "مساء النور", "variety": "msa", "split": "dev"}
+{"id": "g104", "arabizi": "ana ta3ban", "arabic": "أنا تعبان", "variety": "gulf", "split": "test"}
+{"id": "g105", "arabizi": "el jaw 7arr", "arabic": "الجو حار", "variety": "gulf", "split": "dev"}
+{"id": "g106", "arabizi": "wish el salfa", "arabic": "وش السالفة", "variety": "gulf", "split": "test"}
+{"id": "g107", "arabizi": "abu 3abdallah", "arabic": "أبو عبدالله", "variety": "gulf", "split": "dev"}
+{"id": "g108", "arabizi": "el dawam", "arabic": "الدوام", "variety": "gulf", "split": "test"}
+{"id": "g109", "arabizi": "el rawatib", "arabic": "الرواتب", "variety": "gulf", "split": "dev"}
+{"id": "g110", "arabizi": "ma a3rif", "arabic": "ما أعرف", "variety": "gulf", "split": "test"}
+{"id": "g111", "arabizi": "5alas", "arabic": "خلاص", "variety": "gulf", "split": "dev"}
+{"id": "g112", "arabizi": "e9-9ayf", "arabic": "الصيف", "variety": "gulf", "split": "test"}
+{"id": "g113", "arabizi": "ad-dawri as-sa3udi", "arabic": "الدوري السعودي", "variety": "gulf", "split": "dev"}
+{"id": "g114", "arabizi": "el 9e7a", "arabic": "الصحة", "variety": "gulf", "split": "test"}
+{"id": "g115", "arabizi": "fi el bait", "arabic": "في البيت", "variety": "gulf", "split": "dev"}
+{"id": "g116", "arabizi": "Wein el Ma6ar?", "arabic": "وين المطار؟", "variety": "gulf", "split": "test"}
+{"id": "g117", "arabizi": "ezzayak", "arabic": "إزيك", "variety": "egyptian", "split": "dev"}
+{"id": "g118", "arabizi": "3amel eh", "arabic": "عامل إيه", "variety": "egyptian", "split": "test"}
+{"id": "g119", "arabizi": "ana 3ayez a2ra", "arabic": "أنا عايز أقرأ", "variety": "egyptian", "split": "dev"}
+{"id": "g120", "arabizi": "fen el ma7atta", "arabic": "فين المحطة", "variety": "egyptian", "split": "test"}
+{"id": "g121", "arabizi": "el 2ahwa", "arabic": "القهوة", "variety": "egyptian", "split": "dev"}
+{"id": "g122", "arabizi": "2oltlak", "arabic": "قلتلك", "variety": "egyptian", "split": "test"}
+{"id": "g123", "arabizi": "mish 3aref", "arabic": "مش عارف", "variety": "egyptian", "split": "dev"}
+{"id": "g124", "arabizi": "delwa2ty", "arabic": "دلوقتي", "variety": "egyptian", "split": "test"}
+{"id": "g125", "arabizi": "keda", "arabic": "كده", "variety": "egyptian", "split": "dev"}
+{"id": "g126", "arabizi": "leh", "arabic": "ليه", "variety": "egyptian", "split": "test"}
+{"id": "g127", "arabizi": "emta", "arabic": "إمتى", "variety": "egyptian", "split": "dev"}
+{"id": "g128", "arabizi": "ba7ebbak", "arabic": "بحبك", "variety": "egyptian", "split": "test"}
+{"id": "g129", "arabizi": "en-naharda", "arabic": "النهارده", "variety": "egyptian", "split": "dev"}
+{"id": "g130", "arabizi": "et-ta3leem fi masr", "arabic": "التعليم في مصر", "variety": "egyptian", "split": "test"}
+{"id": "g131", "arabizi": "el-gam3a", "arabic": "الجامعة", "variety": "egyptian", "split": "dev"}
+{"id": "g132", "arabizi": "el 3arabiyya 3attalet", "arabic": "العربية عطلت", "variety": "egyptian", "split": "test"}
+{"id": "g133", "arabizi": "ma3lesh", "arabic": "معلش", "variety": "egyptian", "split": "dev"}
+{"id": "g134", "arabizi": "kwayyes", "arabic": "كويس", "variety": "egyptian", "split": "test"}
+{"id": "g135", "arabizi": "ya3ni eh", "arabic": "يعني إيه", "variety": "egyptian", "split": "dev"}
+{"id": "g136", "arabizi": "3ala fekra", "arabic": "على فكرة", "variety": "egyptian", "split": "test"}
+{"id": "g137", "arabizi": "el saa3a kam", "arabic": "الساعة كام", "variety": "egyptian", "split": "dev"}
+{"id": "g138", "arabizi": "bel zabt", "arabic": "بالظبط", "variety": "egyptian", "split": "test"}
+{"id": "g139", "arabizi": "we kaman", "arabic": "وكمان", "variety": "egyptian", "split": "dev"}
+{"id": "g140", "arabizi": "3ayzeen nesafer", "arabic": "عايزين نسافر", "variety": "egyptian", "split": "test"}
+{"id": "g141", "arabizi": "bokra", "arabic": "بكرة", "variety": "egyptian", "split": "dev"}
+{"id": "g142", "arabizi": "ezzay a3mel da", "arabic": "إزاي أعمل ده", "variety": "egyptian", "split": "test"}
+{"id": "g143", "arabizi": "3ashan", "arabic": "عشان", "variety": "egyptian", "split": "dev"}
+{"id": "g144", "arabizi": "lessa", "arabic": "لسه", "variety": "egyptian", "split": "test"}
+{"id": "g145", "arabizi": "el fotoor", "arabic": "الفطور", "variety": "egyptian", "split": "dev"}
+{"id": "g146", "arabizi": "fel-beit", "arabic": "في البيت", "variety": "egyptian", "split": "test"}
+{"id": "g147", "arabizi": "shu ismak", "arabic": "شو اسمك", "variety": "levantine", "split": "dev"}
+{"id": "g148", "arabizi": "kifak", "arabic": "كيفك", "variety": "levantine", "split": "test"}
+{"id": "g149", "arabizi": "keefik ya 7elwe", "arabic": "كيفك يا حلوة", "variety": "levantine", "split": "dev"}
+{"id": "g150", "arabizi": "2addesh 7a2o", "arabic": "قديش حقه", "variety": "levantine", "split": "test"}
+{"id": "g151", "arabizi": "baddi rou7 3ala el beit", "arabic": "بدي روح على البيت", "variety": "levantine", "split": "dev"}
+{"id": "g152", "arabizi": "wein el ma63am", "arabic": "وين المطعم", "variety": "levantine", "split": "test"}
+{"id": "g153", "arabizi": "halla2", "arabic": "هلق", "variety": "levantine", "split": "dev"}
+{"id": "g154", "arabizi": "ktir 7elo", "arabic": "كتير حلو", "variety": "levantine", "split": "test"}
+{"id": "g155", "arabizi": "shou 3am ta3mel", "arabic": "شو عم تعمل", "variety": "levantine", "split": "dev"}
+{"id": "g156", "arabizi": "ma ba3ref", "arabic": "ما بعرف", "variety": "levantine", "split": "test"}
+{"id": "g157", "arabizi": "mni7", "arabic": "منيح", "variety": "levantine", "split": "dev"}
+{"id": "g158", "arabizi": "el jam3a", "arabic": "الجامعة", "variety": "levantine", "split": "test"}
+{"id": "g159", "arabizi": "bel madrase", "arabic": "بالمدرسة", "variety": "levantine", "split": "dev"}
+{"id": "g160", "arabizi": "tfaddal", "arabic": "تفضل", "variety": "levantine", "split": "test"}
+{"id": "g161", "arabizi": "3anjad", "arabic": "عنجد", "variety": "levantine", "split": "dev"}
+{"id": "g162", "arabizi": "shu bteshrab", "arabic": "شو بتشرب", "variety": "levantine", "split": "test"}
+{"id": "g163", "arabizi": "ahla w sahla", "arabic": "أهلا وسهلا", "variety": "levantine", "split": "dev"}
+{"id": "g164", "arabizi": "mar7aba", "arabic": "مرحبا", "variety": "levantine", "split": "test"}
+{"id": "g165", "arabizi": "shukran ktir", "arabic": "شكرا كتير", "variety": "levantine", "split": "dev"}
+{"id": "g166", "arabizi": "el 6a2s bared", "arabic": "الطقس بارد", "variety": "levantine", "split": "test"}
+{"id": "g167", "arabizi": "ra7 ishtri sayyara", "arabic": "رح اشتري سيارة", "variety": "levantine", "split": "dev"}
+{"id": "g168", "arabizi": "l-sayyara", "arabic": "السيارة", "variety": "levantine", "split": "test"}
+{"id": "g169", "arabizi": "men wein inta", "arabic": "من وين انت", "variety": "levantine", "split": "dev"}
+{"id": "g170", "arabizi": "7abibi", "arabic": "حبيبي", "variety": "levantine", "split": "test"}
+{"id": "g171", "arabizi": "el ta3leem bi lubnan", "arabic": "التعليم بلبنان", "variety": "levantine", "split": "dev"}
+{"id": "g172", "arabizi": "is-sayyara el jdeede", "arabic": "السيارة الجديدة", "variety": "levantine", "split": "test"}
+{"id": "g173", "arabizi": "wil-awlad", "arabic": "والأولاد", "variety": "levantine", "split": "dev"}
+{"id": "g174", "arabizi": "wa el kitab", "arabic": "والكتاب", "variety": "msa", "split": "test"}
+{"id": "g175", "arabizi": "li-ahmad", "arabic": "لأحمد", "variety": "msa", "split": "dev"}
+{"id": "g176", "arabizi": "lil-6ullab", "arabic": "للطلاب", "variety": "msa", "split": "test"}
+{"id": "g177", "arabizi": "bil-3arabi", "arabic": "بالعربي", "variety": "msa", "split": "dev"}
+{"id": "g178", "arabizi": "w-el-kahraba2", "arabic": "والكهرباء", "variety": "msa", "split": "test"}
+{"id": "g179", "arabizi": "ma7attat el qi6ar", "arabic": "محطة القطار", "variety": "msa", "split": "dev"}
+{"id": "g180", "arabizi": "ma3 el salama", "arabic": "مع السلامة", "variety": "msa", "split": "test"}
+{"id": "g181", "arabizi": "eth-thaqafa", "arabic": "الثقافة", "variety": "msa", "split": "dev"}
+{"id": "g182", "arabizi": "en-nas", "arabic": "الناس", "variety": "msa", "split": "test"}
+{"id": "g183", "arabizi": "er-rajul", "arabic": "الرجل", "variety": "msa", "split": "dev"}
+{"id": "g184", "arabizi": "az-zaman el jameel", "arabic": "الزمن الجميل", "variety": "msa", "split": "test"}
+{"id": "g185", "arabizi": "el-3eed", "arabic": "العيد", "variety": "msa", "split": "dev"}
+{"id": "g186", "arabizi": "ed-dars el awwal", "arabic": "الدرس الأول", "variety": "msa", "split": "test"}
+{"id": "g187", "arabizi": "at-ta3leem el 3aali", "arabic": "التعليم العالي", "variety": "msa", "split": "dev"}
+{"id": "g188", "arabizi": "a5i", "arabic": "أخي", "variety": "msa", "split": "test"}
