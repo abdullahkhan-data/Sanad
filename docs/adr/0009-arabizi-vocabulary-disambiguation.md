@@ -65,6 +65,10 @@ The evaluation is separated from the forward transliterator:
   and 0.796 with the corpus vocabulary; normalized CER falls from 0.388 to 0.085 and 0.050. The
   held-out test split (0.619 and 0.796) matches the dev split, so the rules were not fitted to
   the pairs they were developed on.
+- In the ladder (300 ARCD questions, hybrid retrieval with reranking), nDCG@10 on the
+  hand-written Arabizi rewrites is 0.139 without query normalization, 0.490 with the v0.1 rules
+  and 0.833 with v0.2, against 0.847 on the clean questions. On the rule-made noisy mix the gain
+  is +0.027 (0.773 → 0.800), still an upper bound for that column.
 - The vocabulary is what fixes `el ma6ar`: the rules alone still give المطر, because both
   spellings are plausible. A regression test pins المطار when the vocabulary contains it.
 - A vocabulary from an MSA corpus can override correct colloquial spellings with frequent MSA
