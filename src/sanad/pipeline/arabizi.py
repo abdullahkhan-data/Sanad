@@ -532,12 +532,13 @@ class ArabiziConverter:
 
         out: list[str] = []
         pending = ""  # proclitics and the article waiting for the next word
+        pending_lead = ""  # opening punctuation that came with them
         for idx, (lead, piece, raw_tail, joined, latin) in enumerate(pieces):
             tail = "".join(_PUNCT.get(ch, ch) for ch in raw_tail)
             if not latin:
                 if pending:
-                    out.append(pending)
-                    pending = ""
+                    out.append(pending_lead + pending)
+                    pending, pending_lead = "", ""
                 out.append(lead + piece + tail)
                 continue
             nxt = pieces[idx + 1] if idx + 1 < len(pieces) else None
@@ -546,15 +547,16 @@ class ArabiziConverter:
                 if clitic is not None:
                     word, attach = clitic
                     if word:
-                        out.append(lead + pending + word)
-                        pending = ""
+                        out.append(pending_lead + lead + pending + word)
+                        pending, pending_lead, lead = "", "", ""
                     pending += attach
+                    pending_lead += lead
                     continue
             text = pending + LEXICON[piece] if piece in LEXICON else self.word(piece, pending)
-            out.append(lead + text + tail)
-            pending = ""
+            out.append(pending_lead + lead + text + tail)
+            pending, pending_lead = "", ""
         if pending:
-            out.append(pending)
+            out.append(pending_lead + pending)
         return " ".join(out)
 
 
