@@ -6,6 +6,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Optional API-key authentication (`SANAD_API_KEYS`, constant-time comparison) and per-client
+  token-bucket rate limiting (`SANAD_RATE_LIMIT_PER_MINUTE`) for `POST /query`; both off by
+  default.
+- `output_guard_mode: block` refuses answers that fail the citation or grounding check
+  (`flag`, the default, keeps the previous behaviour).
+- `tests/test_manifests.py`: static checks for the restricted Pod Security Standard, the
+  OpenShift overlay, resource limits, probes and NetworkPolicy coverage.
+
+### Changed
+
+- Namespace enforces the `restricted` Pod Security Standard (was `baseline`).
+- Container images updated to Qdrant v1.20.2, Ollama 0.40.19, vLLM v0.34.0 and uv 0.13.10.
+- Request metrics are labelled by route template instead of raw path.
+
+### Fixed
+
+- The CLI no longer crashes with `UnicodeEncodeError` when printing reports to a non-UTF-8
+  console (Windows).
+- Canary scoring also folds Persian digits.
+
 ## [0.1.0] - 2026-11-30
 
 First public release.

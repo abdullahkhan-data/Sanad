@@ -1,24 +1,46 @@
-# Sanad
-
-**Sanad measures whether an Arabic RAG system can be trusted: retrieval quality, robustness to
-dialect and Arabizi, faithfulness of answers, and resistance to prompt injection hidden in
-retrieved text.** It also ships the reference Arabic RAG pipeline those measurements are built
-on, so every improvement is shown with evidence.
+# Sanad: can this Arabic RAG system be trusted?
 
 [![CI](https://github.com/abdullahkhan-data/sanad/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullahkhan-data/sanad/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.12 | 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)](pyproject.toml)
 
-**Demo:** <https://abdullahkhan-data.github.io/sanad/>. The demo has an in-browser playground
-(normalizer and BM25 ported to JavaScript), the benchmark results, the improvement ladder and
-the attack gallery.
+**Sanad is an open benchmark and reference pipeline for Arabic retrieval-augmented generation.**
+It measures four things that decide whether an Arabic RAG answer can be trusted: does retrieval
+find the right passage, does it survive dialect, Arabizi and typos, is the answer supported by
+its sources (and can the LLM judge checking that be trusted), and does the model obey
+instructions planted in retrieved documents. Everything runs on-prem against any
+OpenAI-compatible endpoint (Ollama, vLLM).
+
+**Live demo: <https://abdullahkhan-data.github.io/sanad/>**, with an in-browser playground (the
+Arabic normalizer, BM25 and injection detector ported to JavaScript), the full results and an
+attack gallery.
+
+### Headline result: the improvement ladder
+
+One technique per step, each measured on the same 300 ARCD questions, written cleanly and
+rewritten as Arabizi, dialect, typos or diacritized text (nDCG@10, 95% bootstrap intervals in
+[Results](#results)):
+
+| step | clean | noisy |
+|---|---|---|
+| 1. BM25, raw tokens | 0.733 | 0.488 |
+| 2. + Arabic normalization and article stripping | 0.820 | **0.699** (+0.211) |
+| 3. dense `multilingual-e5-small` alone, for comparison | 0.820 | 0.642 |
+| 4. + hybrid BM25 and e5 (RRF) | **0.850** | 0.697 |
+| 5. + cross-encoder reranking | 0.847 | 0.691 (no gain) |
+| 6. + Arabizi and dialect query normalization | 0.847 | **0.773** (+0.082, upper bound) |
+
+Orthographic normalization is the cheapest and largest win on noisy Arabic queries; a
+general-purpose multilingual reranker added latency but nothing measurable. The step 6 gain is an
+upper bound because the query normalizer inverts the same rules that generated the noise (see
+[limitations](#methodology-and-limitations)).
 
 ![Sanad playground](site/assets/screenshot.png)
 
 *Sanad* (سند) means "support" and is also the chain of transmission that vouches for a report.
 Here the question is whether a generated answer is backed by its sources.
 
-## Why
+## Why Arabic RAG trust matters
 
 Arabic RAG has a trust gap. Existing Arabic evaluations cover pieces of the problem.
 [ArabicMTEB](https://arxiv.org/abs/2411.01192) and the
@@ -158,7 +180,7 @@ Each step adds one technique. Clean queries are the 300 ARCD questions; the nois
 | 4-hybrid | + hybrid BM25 and e5 with RRF | 0.850 [0.817, 0.877] | 0.697 [0.655, 0.739] | +0.055 |
 | 5-rerank | + cross-encoder reranking of the top 10 | 0.847 [0.814, 0.879] | 0.691 [0.648, 0.733] | -0.006 |
 | 6-query-normalize | + Arabizi and dialect query normalization | 0.847 [0.813, 0.878] | 0.773 [0.734, 0.812] | +0.082 |
-| 7-defenses | + injection defenses (see below) | attack success 1.2% [0.2%, 6.4%] without defenses, 0.0% [0.0%, 4.4%] with all | | |
+| 7-defenses | + injection defenses (see below) | attack success 1.2% [0.2%, 6.4%] (1 of 84 trials) without defenses, 0.0% [0.0%, 4.4%] with all; not a significant difference | | |
 
 Step 3 replaces BM25 with dense retrieval to show it alone; step 4 combines both. Not every technique helped: the general-purpose multilingual cross-encoder (step 5, truncated to 256 tokens on CPU) changed nothing measurable, so it is not worth its latency here. The step 6 gain is an upper bound (see limitations).
 
@@ -232,12 +254,18 @@ Full metric definitions are in [docs/evaluation.md](docs/evaluation.md).
 
 - **API:** `uv sync --extra serve && uv run sanad serve`. Endpoints: `POST /query`,
   `/healthz`, `/readyz`, `/metrics` (Prometheus). Logs are structured JSON and never contain
-  question text. Tracing hooks activate when OpenTelemetry is installed.
+  question text. Tracing hooks activate when OpenTelemetry is installed. Optional API-key
+  authentication (`SANAD_API_KEYS`) and per-client rate limiting
+  (`SANAD_RATE_LIMIT_PER_MINUTE`) are off by default for local use.
+- **Output guard:** every answer is checked for valid citations and lexical grounding.
+  `output_guard_mode: flag` returns the findings with the answer; `block` refuses instead.
 - **Containers:** a non-root [Dockerfile](Dockerfile) that is compatible with OpenShift
   arbitrary UIDs, and a [docker-compose.yml](docker-compose.yml) with the API, Qdrant and Ollama
   (vLLM as a profile).
-- **Kubernetes/OpenShift:** [deploy/k8s](deploy/k8s) includes probes, a restricted
-  securityContext, NetworkPolicy, HPA, PDB and a GPU node selector for the LLM.
+- **Kubernetes/OpenShift:** [deploy/k8s](deploy/k8s) meets the `restricted` Pod Security
+  Standard (non-root, all capabilities dropped, RuntimeDefault seccomp); the OpenShift overlay
+  removes fixed UIDs for `restricted-v2`. It includes probes, resource limits, NetworkPolicies,
+  HPA, PDB and a GPU node selector for the LLM; `tests/test_manifests.py` checks these.
 - **Regression gate:** `sanad gate --baseline results/baselines/smoke.json --current new.json`
   exits non-zero when a metric drops beyond tolerance or an attack success rate rises. CI runs
   it on every push.
