@@ -117,7 +117,10 @@ plugins = ["pydantic.mypy"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["sentence_transformers.*", "pyarrow.*", "huggingface_hub.*", "numpy.*"]
+module = [
+    "sentence_transformers.*", "pyarrow.*", "huggingface_hub.*", "numpy.*", "psycopg.*",
+    "pgvector.*", "faiss.*", "qdrant_client.*", "opentelemetry.*", "uvicorn.*",
+]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]
