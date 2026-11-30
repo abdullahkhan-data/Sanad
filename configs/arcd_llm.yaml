@@ -1,7 +1,7 @@
 # LLM-backed tracks on ARCD (MIT) with a small local model through Ollama.
 #   export SANAD_LLM_MODEL=qwen2.5:1.5b   # any OpenAI-compatible endpoint works
 #   sanad run configs/arcd_llm.yaml
-# CPU-only reference run: about 45 minutes at roughly 5 s per call.
+# CPU-only reference run: 580 LLM calls in about 73 minutes (see metadata.llm_usage).
 name: arcd_llm
 description: Judge calibration, end-to-end RAG eval and indirect injection on ARCD with a local model.
 seed: 13
