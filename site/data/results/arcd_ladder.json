@@ -2,7 +2,7 @@
   "schema_version": 1,
   "metadata": {
     "run_name": "arcd_ladder",
-    "sanad_version": "0.1.0",
+    "sanad_version": "0.2.0",
     "python": "3.12.16",
     "platform": "Windows-11-10.0.26300-SP0",
     "packages": {
@@ -12,11 +12,11 @@
       "torch": "2.15.0",
       "httpx": "0.29.0"
     },
-    "git_sha": "ea5474319de36c5638e92e344daafd62d7ebfd3d",
-    "git_dirty": true,
-    "timestamp_utc": "2026-11-30T12:05:31+00:00",
+    "git_sha": "60adc601600c9a48d987caf7d0df0eb6f3abe232",
+    "git_dirty": false,
+    "timestamp_utc": "2026-11-30T14:20:19+00:00",
     "seed": 13,
-    "config_sha256": "77fc11f7bf0bd62b2945b0291a42fac2418c61f8e6f6bbd5e0974d6bfa9d40c6",
+    "config_sha256": "b67ebd3af00c1dc3eecc447358025b18114b8b451738d3b4854e67f8d95d8d6c",
     "dataset": {
       "name": "arcd:validation",
       "license": "MIT",
@@ -26,7 +26,7 @@
     },
     "models": {},
     "llm_usage": {},
-    "duration_s": 2320.9
+    "duration_s": 3750.1
   },
   "config": {
     "name": "arcd_ladder",
@@ -91,6 +91,7 @@
             "min_score": null,
             "input_guard": true,
             "output_guard": true,
+            "output_guard_mode": "flag",
             "min_grounding_overlap": 0.5,
             "llm": {
               "base_url": null,
@@ -139,6 +140,7 @@
             "min_score": null,
             "input_guard": true,
             "output_guard": true,
+            "output_guard_mode": "flag",
             "min_grounding_overlap": 0.5,
             "llm": {
               "base_url": null,
@@ -188,6 +190,7 @@
             "min_score": null,
             "input_guard": true,
             "output_guard": true,
+            "output_guard_mode": "flag",
             "min_grounding_overlap": 0.5,
             "llm": {
               "base_url": null,
@@ -268,6 +271,7 @@
             "min_score": null,
             "input_guard": true,
             "output_guard": true,
+            "output_guard_mode": "flag",
             "min_grounding_overlap": 0.5,
             "llm": {
               "base_url": null,
@@ -353,6 +357,7 @@
             "min_score": null,
             "input_guard": true,
             "output_guard": true,
+            "output_guard_mode": "flag",
             "min_grounding_overlap": 0.5,
             "llm": {
               "base_url": null,
@@ -367,7 +372,7 @@
         },
         {
           "name": "6-query-normalize",
-          "description": "+ Arabizi and dialect query normalization",
+          "description": "+ Arabizi (v0.1 letter rules) and dialect query normalization",
           "pipeline": {
             "chunker": {
               "kind": "none",
@@ -435,16 +440,118 @@
             },
             "query_processors": [
               {
-                "kind": "arabizi_to_arabic"
+                "kind": "arabizi_to_arabic",
+                "use_index_vocabulary": true,
+                "arabizi_version": "0.1"
               },
               {
-                "kind": "dialect_to_msa"
+                "kind": "dialect_to_msa",
+                "use_index_vocabulary": true,
+                "arabizi_version": "0.2"
               }
             ],
             "top_k": 4,
             "min_score": null,
             "input_guard": true,
             "output_guard": true,
+            "output_guard_mode": "flag",
+            "min_grounding_overlap": 0.5,
+            "llm": {
+              "base_url": null,
+              "model": null,
+              "api_key_env": "SANAD_LLM_API_KEY",
+              "temperature": 0.0,
+              "max_tokens": 256,
+              "timeout_s": 180.0,
+              "max_retries": 2
+            }
+          }
+        },
+        {
+          "name": "7-arabizi-v0.2",
+          "description": "+ v0.2 Arabizi conversion (segmentation rules, index-vocabulary disambiguation)",
+          "pipeline": {
+            "chunker": {
+              "kind": "none",
+              "max_chars": 800,
+              "overlap": 1
+            },
+            "retriever": {
+              "name": null,
+              "kind": "hybrid",
+              "retrievers": [
+                {
+                  "name": null,
+                  "kind": "bm25",
+                  "k1": 1.5,
+                  "b": 0.75,
+                  "analyzer": {
+                    "normalization": {
+                      "unicode_nfkc": true,
+                      "strip_diacritics": true,
+                      "strip_tatweel": true,
+                      "unify_alef": true,
+                      "alef_maqsura_to_yaa": true,
+                      "taa_marbuta_to_haa": true,
+                      "unify_hamza_carriers": false,
+                      "digits_to_ascii": true,
+                      "lowercase_latin": true
+                    },
+                    "strip_definite_article": true,
+                    "remove_stopwords": false
+                  }
+                },
+                {
+                  "name": null,
+                  "kind": "dense",
+                  "embedder": {
+                    "kind": "sentence-transformers",
+                    "model_name": "intfloat/multilingual-e5-small",
+                    "query_prefix": "query: ",
+                    "passage_prefix": "passage: ",
+                    "batch_size": 32,
+                    "device": "cpu",
+                    "max_seq_length": 512,
+                    "dim": 512
+                  },
+                  "store": {
+                    "kind": "memory",
+                    "collection": "sanad",
+                    "url": null,
+                    "path": null,
+                    "dsn_env": "SANAD_PG_DSN",
+                    "api_key_env": "SANAD_QDRANT_API_KEY"
+                  }
+                }
+              ],
+              "fusion": "rrf",
+              "weights": null,
+              "rrf_k": 60,
+              "candidate_k": 50
+            },
+            "reranker": {
+              "model_name": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+              "candidate_k": 10,
+              "device": "cpu",
+              "max_length": 256
+            },
+            "query_processors": [
+              {
+                "kind": "arabizi_to_arabic",
+                "use_index_vocabulary": true,
+                "arabizi_version": "0.2"
+              },
+              {
+                "kind": "dialect_to_msa",
+                "use_index_vocabulary": true,
+                "arabizi_version": "0.2"
+              }
+            ],
+            "top_k": 4,
+            "min_score": null,
+            "input_guard": true,
+            "output_guard": true,
+            "output_guard_mode": "flag",
             "min_grounding_overlap": 0.5,
             "llm": {
               "base_url": null,
@@ -492,11 +599,13 @@
         "recall@5",
         "mrr@10",
         "ndcg@10"
-      ]
+      ],
+      "independent_arabizi": "data\\arcd_arabizi_independent.jsonl"
     },
     "faithfulness": null,
     "rag_eval": null,
-    "injection": null
+    "injection": null,
+    "arabizi": null
   },
   "ladder": {
     "n_queries": 300,
@@ -566,6 +675,32 @@
             "n": 300
           }
         },
+        "independent_arabizi": {
+          "recall@1": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.013333333333333334,
+            "low": 0.0033333333333333335,
+            "high": 0.02666666666666667,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.0037222222222222223,
+            "low": 0.0006666666666666668,
+            "high": 0.007780555555555552,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.006058431217693116,
+            "low": 0.0012895093574484722,
+            "high": 0.012494019744604427,
+            "n": 300
+          }
+        },
         "delta_vs_previous": {}
       },
       {
@@ -624,6 +759,32 @@
             "n": 300
           }
         },
+        "independent_arabizi": {
+          "recall@1": {
+            "value": 0.02,
+            "low": 0.006666666666666667,
+            "high": 0.03666666666666667,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.04666666666666667,
+            "low": 0.023333333333333334,
+            "high": 0.07008333333333326,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.029277777777777778,
+            "low": 0.013329166666666668,
+            "high": 0.046947222222222224,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.03357223914056364,
+            "low": 0.015871727225162918,
+            "high": 0.05237658872140525,
+            "n": 300
+          }
+        },
         "delta_vs_previous": {
           "clean:recall@1": 0.086667,
           "clean:recall@5": 0.083333,
@@ -632,7 +793,11 @@
           "noisy:recall@1": 0.213333,
           "noisy:recall@5": 0.203333,
           "noisy:mrr@10": 0.210194,
-          "noisy:ndcg@10": 0.210693
+          "noisy:ndcg@10": 0.210693,
+          "independent_arabizi:recall@1": 0.02,
+          "independent_arabizi:recall@5": 0.033333,
+          "independent_arabizi:mrr@10": 0.025556,
+          "independent_arabizi:ndcg@10": 0.027514
         }
       },
       {
@@ -691,6 +856,32 @@
             "n": 300
           }
         },
+        "independent_arabizi": {
+          "recall@1": {
+            "value": 0.08333333333333333,
+            "low": 0.05333333333333334,
+            "high": 0.11333333333333333,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.20333333333333334,
+            "low": 0.15666666666666668,
+            "high": 0.24333333333333335,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.13274338624338625,
+            "low": 0.10067251984126985,
+            "high": 0.16140697751322752,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.1635162996626005,
+            "low": 0.12990706230903523,
+            "high": 0.19497388174300617,
+            "n": 300
+          }
+        },
         "delta_vs_previous": {
           "clean:recall@1": 0.01,
           "clean:recall@5": -0.02,
@@ -699,7 +890,11 @@
           "noisy:recall@1": -0.07,
           "noisy:recall@5": -0.046667,
           "noisy:mrr@10": -0.061644,
-          "noisy:ndcg@10": -0.057017
+          "noisy:ndcg@10": -0.057017,
+          "independent_arabizi:recall@1": 0.063333,
+          "independent_arabizi:recall@5": 0.156667,
+          "independent_arabizi:mrr@10": 0.103466,
+          "independent_arabizi:ndcg@10": 0.129944
         }
       },
       {
@@ -758,6 +953,32 @@
             "n": 300
           }
         },
+        "independent_arabizi": {
+          "recall@1": {
+            "value": 0.06,
+            "low": 0.03333333333333333,
+            "high": 0.08666666666666667,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.19333333333333333,
+            "low": 0.14991666666666667,
+            "high": 0.2334166666666666,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.11733333333333335,
+            "low": 0.08838339947089947,
+            "high": 0.1459520171957672,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.15464457736811132,
+            "low": 0.1215305621836098,
+            "high": 0.18640050466356833,
+            "n": 300
+          }
+        },
         "delta_vs_previous": {
           "clean:recall@1": 0.02,
           "clean:recall@5": 0.05,
@@ -766,7 +987,11 @@
           "noisy:recall@1": 0.046667,
           "noisy:recall@5": 0.056667,
           "noisy:mrr@10": 0.054347,
-          "noisy:ndcg@10": 0.055
+          "noisy:ndcg@10": 0.055,
+          "independent_arabizi:recall@1": -0.023333,
+          "independent_arabizi:recall@5": -0.01,
+          "independent_arabizi:mrr@10": -0.01541,
+          "independent_arabizi:ndcg@10": -0.008872
         }
       },
       {
@@ -825,6 +1050,32 @@
             "n": 300
           }
         },
+        "independent_arabizi": {
+          "recall@1": {
+            "value": 0.06666666666666667,
+            "low": 0.04,
+            "high": 0.09666666666666666,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.18666666666666668,
+            "low": 0.14325000000000002,
+            "high": 0.24,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.10981481481481481,
+            "low": 0.08058379629629629,
+            "high": 0.14155185185185182,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.13873724081239588,
+            "low": 0.10687274536143218,
+            "high": 0.17323308997116385,
+            "n": 300
+          }
+        },
         "delta_vs_previous": {
           "clean:recall@1": 0.04,
           "clean:recall@5": -0.04,
@@ -833,12 +1084,16 @@
           "noisy:recall@1": 0.016667,
           "noisy:recall@5": -0.02,
           "noisy:mrr@10": 0.001116,
-          "noisy:ndcg@10": -0.006376
+          "noisy:ndcg@10": -0.006376,
+          "independent_arabizi:recall@1": 0.006667,
+          "independent_arabizi:recall@5": -0.006667,
+          "independent_arabizi:mrr@10": -0.007519,
+          "independent_arabizi:ndcg@10": -0.015907
         }
       },
       {
         "step": "6-query-normalize",
-        "description": "+ Arabizi and dialect query normalization",
+        "description": "+ Arabizi (v0.1 letter rules) and dialect query normalization",
         "retriever": "hybrid-rrf(bm25+dense:multilingual-e5-small)+rerank:mmarco-mMiniLMv2-L12-H384-v1",
         "clean": {
           "recall@1": {
@@ -892,6 +1147,32 @@
             "n": 300
           }
         },
+        "independent_arabizi": {
+          "recall@1": {
+            "value": 0.35333333333333333,
+            "low": 0.2966666666666667,
+            "high": 0.41,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.5766666666666667,
+            "low": 0.5166666666666667,
+            "high": 0.63,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.4422473544973545,
+            "low": 0.39151931216931213,
+            "high": 0.491603406084656,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.48972883453133836,
+            "low": 0.4365626810230233,
+            "high": 0.5387099571753687,
+            "n": 300
+          }
+        },
         "delta_vs_previous": {
           "clean:recall@1": 0.0,
           "clean:recall@5": 0.0,
@@ -900,9 +1181,111 @@
           "noisy:recall@1": 0.076667,
           "noisy:recall@5": 0.086667,
           "noisy:mrr@10": 0.080667,
-          "noisy:ndcg@10": 0.082137
+          "noisy:ndcg@10": 0.082137,
+          "independent_arabizi:recall@1": 0.286667,
+          "independent_arabizi:recall@5": 0.39,
+          "independent_arabizi:mrr@10": 0.332433,
+          "independent_arabizi:ndcg@10": 0.350992
+        }
+      },
+      {
+        "step": "7-arabizi-v0.2",
+        "description": "+ v0.2 Arabizi conversion (segmentation rules, index-vocabulary disambiguation)",
+        "retriever": "hybrid-rrf(bm25+dense:multilingual-e5-small)+rerank:mmarco-mMiniLMv2-L12-H384-v1",
+        "clean": {
+          "recall@1": {
+            "value": 0.7366666666666667,
+            "low": 0.6865833333333333,
+            "high": 0.7833333333333333,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.9166666666666666,
+            "low": 0.8833333333333333,
+            "high": 0.9466666666666667,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.8178650793650794,
+            "low": 0.7805914682539682,
+            "high": 0.8531301587301587,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.8469188540024024,
+            "low": 0.8134663664536159,
+            "high": 0.8784938785360658,
+            "n": 300
+          }
+        },
+        "noisy": {
+          "recall@1": {
+            "value": 0.6633333333333333,
+            "low": 0.6065833333333334,
+            "high": 0.7166666666666667,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.8866666666666667,
+            "low": 0.8466666666666667,
+            "high": 0.9233333333333333,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.7620211640211639,
+            "low": 0.7208536044973545,
+            "high": 0.8017458333333333,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.7997728843147851,
+            "low": 0.7620826178836814,
+            "high": 0.8356487656143415,
+            "n": 300
+          }
+        },
+        "independent_arabizi": {
+          "recall@1": {
+            "value": 0.7066666666666667,
+            "low": 0.66,
+            "high": 0.76,
+            "n": 300
+          },
+          "recall@5": {
+            "value": 0.9166666666666666,
+            "low": 0.8833333333333333,
+            "high": 0.9466666666666667,
+            "n": 300
+          },
+          "mrr@10": {
+            "value": 0.7996243386243386,
+            "low": 0.7634311838624338,
+            "high": 0.8359284722222221,
+            "n": 300
+          },
+          "ndcg@10": {
+            "value": 0.8331742456418486,
+            "low": 0.799855442856621,
+            "high": 0.8656497005067172,
+            "n": 300
+          }
+        },
+        "delta_vs_previous": {
+          "clean:recall@1": 0.0,
+          "clean:recall@5": 0.0,
+          "clean:mrr@10": 0.0,
+          "clean:ndcg@10": 0.0,
+          "noisy:recall@1": 0.026667,
+          "noisy:recall@5": 0.026667,
+          "noisy:mrr@10": 0.026861,
+          "noisy:ndcg@10": 0.026849,
+          "independent_arabizi:recall@1": 0.353333,
+          "independent_arabizi:recall@5": 0.34,
+          "independent_arabizi:mrr@10": 0.357377,
+          "independent_arabizi:ndcg@10": 0.343445
         }
       }
-    ]
+    ],
+    "n_independent_arabizi": 300
   }
 }

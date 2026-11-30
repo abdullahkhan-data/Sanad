@@ -1,8 +1,16 @@
 [
  {
+  "file": "results/arabizi_gold.json",
+  "run": "arabizi_gold",
+  "timestamp": "2026-11-30T14:20:25+00:00",
+  "tracks": [
+   "arabizi"
+  ]
+ },
+ {
   "file": "results/arcd_ladder.json",
   "run": "arcd_ladder",
-  "timestamp": "2026-11-30T12:05:31+00:00",
+  "timestamp": "2026-11-30T14:20:19+00:00",
   "tracks": [
    "ladder"
   ]

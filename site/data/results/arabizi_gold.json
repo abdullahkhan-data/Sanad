@@ -1,0 +1,2200 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "run_name": "arabizi_gold",
+    "sanad_version": "0.2.0",
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.5",
+      "pydantic": "2.14.4",
+      "sentence-transformers": "6.3.0",
+      "torch": "2.15.0",
+      "httpx": "0.29.0"
+    },
+    "git_sha": "60adc601600c9a48d987caf7d0df0eb6f3abe232",
+    "git_dirty": false,
+    "timestamp_utc": "2026-11-30T14:20:25+00:00",
+    "seed": 13,
+    "config_sha256": "63aedbaed1a2edeb77afd9aeb183e465297199bae3d792df10cace540809d85c",
+    "dataset": {
+      "name": "arcd:validation",
+      "license": "MIT",
+      "source": "https://huggingface.co/datasets/hsseinmz/arcd",
+      "n_passages": 460,
+      "n_questions": 300
+    },
+    "models": {},
+    "llm_usage": {},
+    "duration_s": 1.4
+  },
+  "config": {
+    "name": "arabizi_gold",
+    "description": "Arabizi conversion accuracy on hand-written gold pairs (v0.1 vs v0.2).",
+    "seed": 13,
+    "dataset": {
+      "name": "arcd",
+      "split": "validation",
+      "corpus_splits": [
+        "train",
+        "validation"
+      ],
+      "max_questions": 300
+    },
+    "llm": {
+      "base_url": null,
+      "model": null,
+      "api_key_env": "SANAD_LLM_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 256,
+      "timeout_s": 180.0,
+      "max_retries": 2
+    },
+    "bootstrap_resamples": 1000,
+    "retrieval": null,
+    "robustness": null,
+    "ladder": null,
+    "faithfulness": null,
+    "rag_eval": null,
+    "injection": null,
+    "arabizi": {
+      "gold_file": "data\\arabizi_gold.jsonl",
+      "corpus_vocabulary": true
+    }
+  },
+  "arabizi": {
+    "gold_file": "data/arabizi_gold.jsonl",
+    "n_pairs": 188,
+    "vocabulary_source": "arcd:validation",
+    "vocabulary_size": 12873,
+    "scores": {
+      "v0.1": {
+        "dev": {
+          "n_pairs": 94,
+          "n_words": 172,
+          "word_accuracy": 0.1686,
+          "word_accuracy_normalized": 0.1919,
+          "open_class_accuracy_normalized": 0.1391,
+          "sentence_accuracy_normalized": 0.0957,
+          "cer": 0.4444,
+          "cer_normalized": 0.4033,
+          "detection_rate": 0.5532
+        },
+        "test": {
+          "n_pairs": 94,
+          "n_words": 176,
+          "word_accuracy": 0.2159,
+          "word_accuracy_normalized": 0.267,
+          "open_class_accuracy_normalized": 0.1944,
+          "sentence_accuracy_normalized": 0.1064,
+          "cer": 0.4246,
+          "cer_normalized": 0.3729,
+          "detection_rate": 0.5957
+        },
+        "all": {
+          "n_pairs": 188,
+          "n_words": 348,
+          "word_accuracy": 0.1925,
+          "word_accuracy_normalized": 0.2299,
+          "open_class_accuracy_normalized": 0.1661,
+          "sentence_accuracy_normalized": 0.1011,
+          "cer": 0.4345,
+          "cer_normalized": 0.3881,
+          "detection_rate": 0.5745
+        }
+      },
+      "v0.2-rules": {
+        "dev": {
+          "n_pairs": 94,
+          "n_words": 172,
+          "word_accuracy": 0.6453,
+          "word_accuracy_normalized": 0.6453,
+          "open_class_accuracy_normalized": 0.6026,
+          "sentence_accuracy_normalized": 0.4681,
+          "cer": 0.0844,
+          "cer_normalized": 0.0789,
+          "detection_rate": 0.8191
+        },
+        "test": {
+          "n_pairs": 94,
+          "n_words": 176,
+          "word_accuracy": 0.6136,
+          "word_accuracy_normalized": 0.6193,
+          "open_class_accuracy_normalized": 0.5347,
+          "sentence_accuracy_normalized": 0.383,
+          "cer": 0.0924,
+          "cer_normalized": 0.0913,
+          "detection_rate": 0.8723
+        },
+        "all": {
+          "n_pairs": 188,
+          "n_words": 348,
+          "word_accuracy": 0.6293,
+          "word_accuracy_normalized": 0.6322,
+          "open_class_accuracy_normalized": 0.5695,
+          "sentence_accuracy_normalized": 0.4255,
+          "cer": 0.0884,
+          "cer_normalized": 0.0851,
+          "detection_rate": 0.8457
+        }
+      },
+      "v0.2-vocab": {
+        "dev": {
+          "n_pairs": 94,
+          "n_words": 172,
+          "word_accuracy": 0.7907,
+          "word_accuracy_normalized": 0.7965,
+          "open_class_accuracy_normalized": 0.7748,
+          "sentence_accuracy_normalized": 0.6596,
+          "cer": 0.0544,
+          "cer_normalized": 0.0489,
+          "detection_rate": 0.8191
+        },
+        "test": {
+          "n_pairs": 94,
+          "n_words": 176,
+          "word_accuracy": 0.7898,
+          "word_accuracy_normalized": 0.7955,
+          "open_class_accuracy_normalized": 0.75,
+          "sentence_accuracy_normalized": 0.6489,
+          "cer": 0.0528,
+          "cer_normalized": 0.0517,
+          "detection_rate": 0.8723
+        },
+        "all": {
+          "n_pairs": 188,
+          "n_words": 348,
+          "word_accuracy": 0.7902,
+          "word_accuracy_normalized": 0.796,
+          "open_class_accuracy_normalized": 0.7627,
+          "sentence_accuracy_normalized": 0.6543,
+          "cer": 0.0536,
+          "cer_normalized": 0.0503,
+          "detection_rate": 0.8457
+        }
+      }
+    },
+    "by_variety": {
+      "v0.1": {
+        "egyptian": {
+          "n_pairs": 30,
+          "n_words": 45,
+          "word_accuracy": 0.0889,
+          "word_accuracy_normalized": 0.1556,
+          "open_class_accuracy_normalized": 0.1212,
+          "sentence_accuracy_normalized": 0.0667,
+          "cer": 0.4712,
+          "cer_normalized": 0.4038,
+          "detection_rate": 0.5333
+        },
+        "gulf": {
+          "n_pairs": 38,
+          "n_words": 67,
+          "word_accuracy": 0.2687,
+          "word_accuracy_normalized": 0.3284,
+          "open_class_accuracy_normalized": 0.1887,
+          "sentence_accuracy_normalized": 0.1053,
+          "cer": 0.3506,
+          "cer_normalized": 0.3079,
+          "detection_rate": 0.6316
+        },
+        "levantine": {
+          "n_pairs": 27,
+          "n_words": 49,
+          "word_accuracy": 0.4286,
+          "word_accuracy_normalized": 0.449,
+          "open_class_accuracy_normalized": 0.359,
+          "sentence_accuracy_normalized": 0.2963,
+          "cer": 0.3114,
+          "cer_normalized": 0.2851,
+          "detection_rate": 0.5926
+        },
+        "msa": {
+          "n_pairs": 93,
+          "n_words": 187,
+          "word_accuracy": 0.1283,
+          "word_accuracy_normalized": 0.1551,
+          "open_class_accuracy_normalized": 0.1235,
+          "sentence_accuracy_normalized": 0.0538,
+          "cer": 0.4804,
+          "cer_normalized": 0.4325,
+          "detection_rate": 0.5591
+        }
+      },
+      "v0.2-rules": {
+        "egyptian": {
+          "n_pairs": 30,
+          "n_words": 45,
+          "word_accuracy": 0.5556,
+          "word_accuracy_normalized": 0.5778,
+          "open_class_accuracy_normalized": 0.4242,
+          "sentence_accuracy_normalized": 0.4333,
+          "cer": 0.125,
+          "cer_normalized": 0.1058,
+          "detection_rate": 0.7667
+        },
+        "gulf": {
+          "n_pairs": 38,
+          "n_words": 67,
+          "word_accuracy": 0.6716,
+          "word_accuracy_normalized": 0.6716,
+          "open_class_accuracy_normalized": 0.5849,
+          "sentence_accuracy_normalized": 0.4737,
+          "cer": 0.0854,
+          "cer_normalized": 0.0823,
+          "detection_rate": 0.8684
+        },
+        "levantine": {
+          "n_pairs": 27,
+          "n_words": 49,
+          "word_accuracy": 0.6735,
+          "word_accuracy_normalized": 0.6735,
+          "open_class_accuracy_normalized": 0.5897,
+          "sentence_accuracy_normalized": 0.5185,
+          "cer": 0.0833,
+          "cer_normalized": 0.0833,
+          "detection_rate": 0.8519
+        },
+        "msa": {
+          "n_pairs": 93,
+          "n_words": 187,
+          "word_accuracy": 0.6203,
+          "word_accuracy_normalized": 0.6203,
+          "open_class_accuracy_normalized": 0.5882,
+          "sentence_accuracy_normalized": 0.3763,
+          "cer": 0.0833,
+          "cer_normalized": 0.0823,
+          "detection_rate": 0.8602
+        }
+      },
+      "v0.2-vocab": {
+        "egyptian": {
+          "n_pairs": 30,
+          "n_words": 45,
+          "word_accuracy": 0.5778,
+          "word_accuracy_normalized": 0.6,
+          "open_class_accuracy_normalized": 0.4545,
+          "sentence_accuracy_normalized": 0.4667,
+          "cer": 0.1202,
+          "cer_normalized": 0.101,
+          "detection_rate": 0.7667
+        },
+        "gulf": {
+          "n_pairs": 38,
+          "n_words": 67,
+          "word_accuracy": 0.8209,
+          "word_accuracy_normalized": 0.8209,
+          "open_class_accuracy_normalized": 0.7736,
+          "sentence_accuracy_normalized": 0.7105,
+          "cer": 0.0488,
+          "cer_normalized": 0.0457,
+          "detection_rate": 0.8684
+        },
+        "levantine": {
+          "n_pairs": 27,
+          "n_words": 49,
+          "word_accuracy": 0.6531,
+          "word_accuracy_normalized": 0.6531,
+          "open_class_accuracy_normalized": 0.5641,
+          "sentence_accuracy_normalized": 0.4815,
+          "cer": 0.0921,
+          "cer_normalized": 0.0921,
+          "detection_rate": 0.8519
+        },
+        "msa": {
+          "n_pairs": 93,
+          "n_words": 187,
+          "word_accuracy": 0.8663,
+          "word_accuracy_normalized": 0.8717,
+          "open_class_accuracy_normalized": 0.8647,
+          "sentence_accuracy_normalized": 0.7419,
+          "cer": 0.0335,
+          "cer_normalized": 0.0325,
+          "detection_rate": 0.8602
+        }
+      }
+    },
+    "examples": [
+      {
+        "id": "g001",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el ma6ar",
+        "gold": "المطار",
+        "v0.1": "ال مطر",
+        "v0.2-rules": "المطر",
+        "v0.2-vocab": "المطار"
+      },
+      {
+        "id": "g002",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "al-madina al-munawwara",
+        "gold": "المدينة المنورة",
+        "v0.1": "al-madina al-munawwara",
+        "v0.2-rules": "المدنة المنورة",
+        "v0.2-vocab": "المدينة المنورة"
+      },
+      {
+        "id": "g003",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "jami3at el malik sa3ud",
+        "gold": "جامعة الملك سعود",
+        "v0.1": "جميعت ال مليك سعود",
+        "v0.2-rules": "جمعة الملك سعود",
+        "v0.2-vocab": "جامعة الملك سعود"
+      },
+      {
+        "id": "g004",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "ma hiya 3asimat misr",
+        "gold": "ما هي عاصمة مصر",
+        "v0.1": "ما هييه عسيمت ميسر",
+        "v0.2-rules": "ما هي عسمة مسر",
+        "v0.2-vocab": "ما هي عاصمة مصر"
+      },
+      {
+        "id": "g005",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "man huwa mo2asses el dawla el 3uthmaniyya",
+        "gold": "من هو مؤسس الدولة العثمانية",
+        "v0.1": "من هووه موءسسس ال دوله ال عوثمنيييه",
+        "v0.2-rules": "من هو مؤسس الدولة العثمنية",
+        "v0.2-vocab": "من هو مؤسس الدولة العثمانية"
+      },
+      {
+        "id": "g006",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "kam 3adad sukkan el riyad",
+        "gold": "كم عدد سكان الرياض",
+        "v0.1": "كم عدد سوككن ال رييد",
+        "v0.2-rules": "كم عدد سكان الريد",
+        "v0.2-vocab": "كم عدد سكان الرياض"
+      },
+      {
+        "id": "g007",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "mata ta2assasat jami3at el dowal el 3arabiyya",
+        "gold": "متى تأسست جامعة الدول العربية",
+        "v0.1": "مته تءسسست جميعت ال دوول ال عربيييه",
+        "v0.2-rules": "متى تأسسة جمعة الدول العربية",
+        "v0.2-vocab": "متى تأسست جامعة الدول العربية"
+      },
+      {
+        "id": "g008",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "ayna yaqa3 nahr el neel",
+        "gold": "أين يقع نهر النيل",
+        "v0.1": "اينه يقع نهر ال نيل",
+        "v0.2-rules": "أين يقع نهر النيل",
+        "v0.2-vocab": "أين يقع نهر النيل"
+      },
+      {
+        "id": "g009",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "esh-shams wel qamar",
+        "gold": "الشمس والقمر",
+        "v0.1": "esh-shams ول قمر",
+        "v0.2-rules": "الشمس والقمر",
+        "v0.2-vocab": "الشمس والقمر"
+      },
+      {
+        "id": "g010",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "is-salamu 3alaykum",
+        "gold": "السلام عليكم",
+        "v0.1": "is-salamu عليكوم",
+        "v0.2-rules": "السلمو عليكوم",
+        "v0.2-vocab": "السلمو عليكم"
+      },
+      {
+        "id": "g011",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "et-tayyara wislat",
+        "gold": "الطيارة وصلت",
+        "v0.1": "et-tayyara ويسلت",
+        "v0.2-rules": "التيرة وسلة",
+        "v0.2-vocab": "التيارا وصلت"
+      },
+      {
+        "id": "g012",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "al 7arb al 3alamiyya al thaniya",
+        "gold": "الحرب العالمية الثانية",
+        "v0.1": "ال حرب ال علميييه ال ثنييه",
+        "v0.2-rules": "الحرب العلمية الثنية",
+        "v0.2-vocab": "الحرب العالمية الثانية"
+      },
+      {
+        "id": "g013",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "tarikh el andalus",
+        "gold": "تاريخ الأندلس",
+        "v0.1": "تريخ ال اندلوس",
+        "v0.2-rules": "تريخ الأندلوس",
+        "v0.2-vocab": "تاريخ الأندلس"
+      },
+      {
+        "id": "g014",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "kitab el aghani",
+        "gold": "كتاب الأغاني",
+        "v0.1": "كيتب ال اغني",
+        "v0.2-rules": "كتب الأغني",
+        "v0.2-vocab": "كتب الأغاني"
+      },
+      {
+        "id": "g015",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "madinat makka el mukarrama",
+        "gold": "مدينة مكة المكرمة",
+        "v0.1": "مدينت مككه ال موكررمه",
+        "v0.2-rules": "مدنة مكة المكرمة",
+        "v0.2-vocab": "مدينة مكة المكرمة"
+      },
+      {
+        "id": "g016",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "ar-ra2ees al amriki",
+        "gold": "الرئيس الأمريكي",
+        "v0.1": "ar-ra2ees ال امريكي",
+        "v0.2-rules": "الرئيس الأمركي",
+        "v0.2-vocab": "الرئيس الأمريكي"
+      },
+      {
+        "id": "g017",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "al-qur2an al-karim",
+        "gold": "القرآن الكريم",
+        "v0.1": "al-qur2an al-karim",
+        "v0.2-rules": "القرأان الكريم",
+        "v0.2-vocab": "القرأن الكريم"
+      },
+      {
+        "id": "g018",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "fi 3ahd el dawla el umawiyya",
+        "gold": "في عهد الدولة الأموية",
+        "v0.1": "في عهد ال دوله ال ومويييه",
+        "v0.2-rules": "في عهد الدولة الأموية",
+        "v0.2-vocab": "في عهد الدولة الأموية"
+      },
+      {
+        "id": "g019",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el-ba7r el a7mar",
+        "gold": "البحر الأحمر",
+        "v0.1": "el-ba7r ال احمر",
+        "v0.2-rules": "البحر الأحمر",
+        "v0.2-vocab": "البحر الأحمر"
+      },
+      {
+        "id": "g020",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "jazirat el 3arab",
+        "gold": "جزيرة العرب",
+        "v0.1": "جزيرت ال عرب",
+        "v0.2-rules": "جزرة العرب",
+        "v0.2-vocab": "جزيرة العرب"
+      },
+      {
+        "id": "g021",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el khalij el 3arabi",
+        "gold": "الخليج العربي",
+        "v0.1": "ال خليج ال عربي",
+        "v0.2-rules": "الخليج العربي",
+        "v0.2-vocab": "الخليج العربي"
+      },
+      {
+        "id": "g022",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "ma3rakat badr",
+        "gold": "معركة بدر",
+        "v0.1": "معركت بدر",
+        "v0.2-rules": "معركة بدر",
+        "v0.2-vocab": "معركة بدر"
+      },
+      {
+        "id": "g023",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "al mamlaka al 3arabiyya al sa3udiyya",
+        "gold": "المملكة العربية السعودية",
+        "v0.1": "ال مملكه ال عربيييه ال سعوديييه",
+        "v0.2-rules": "المملكة العربية السعدية",
+        "v0.2-vocab": "المملكة العربية السعودية"
+      },
+      {
+        "id": "g024",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "wizarat el ta3leem",
+        "gold": "وزارة التعليم",
+        "v0.1": "ويزرت ال تعليم",
+        "v0.2-rules": "وزرة التعليم",
+        "v0.2-vocab": "وزارة التعليم"
+      },
+      {
+        "id": "g025",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "mustashfa el malik faisal",
+        "gold": "مستشفى الملك فيصل",
+        "v0.1": "موستشفه ال مليك فيسل",
+        "v0.2-rules": "مستشفة الملك فيسل",
+        "v0.2-vocab": "مستشفة الملك فيصل"
+      },
+      {
+        "id": "g026",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "el ma7kama el 3ulya",
+        "gold": "المحكمة العليا",
+        "v0.1": "ال محكمه ال عوليه",
+        "v0.2-rules": "المحكمة العلية",
+        "v0.2-vocab": "المحكمة العلية"
+      },
+      {
+        "id": "g027",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "mas2alat el 7udood",
+        "gold": "مسألة الحدود",
+        "v0.1": "مسءلت ال حودود",
+        "v0.2-rules": "مسألة الحدود",
+        "v0.2-vocab": "مسألة الحدود"
+      },
+      {
+        "id": "g028",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "so2al 3an el iqtisad",
+        "gold": "سؤال عن الاقتصاد",
+        "v0.1": "سوءل عن ال يقتيسد",
+        "v0.2-rules": "سؤل عن الاقتسد",
+        "v0.2-vocab": "صقل عن الاقتصاد"
+      },
+      {
+        "id": "g029",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el 6aqs el yawm",
+        "gold": "الطقس اليوم",
+        "v0.1": "ال طقس ال يوم",
+        "v0.2-rules": "الطقس اليوم",
+        "v0.2-vocab": "الطقس اليوم"
+      },
+      {
+        "id": "g030",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "dar al 7ikma",
+        "gold": "دار الحكمة",
+        "v0.1": "در ال حيكمه",
+        "v0.2-rules": "در الحكمة",
+        "v0.2-vocab": "در الحكمة"
+      },
+      {
+        "id": "g031",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "ibn sina",
+        "gold": "ابن سينا",
+        "v0.1": "يبن سينه",
+        "v0.2-rules": "ابن سنة",
+        "v0.2-vocab": "ابن سنة"
+      },
+      {
+        "id": "g032",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "abu bakr el siddiq",
+        "gold": "أبو بكر الصديق",
+        "v0.1": "ابو بكر ال سيدديق",
+        "v0.2-rules": "أبو بكر السديق",
+        "v0.2-vocab": "أبو بكر الصدق"
+      },
+      {
+        "id": "g033",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "3umar ibn el khattab",
+        "gold": "عمر بن الخطاب",
+        "v0.1": "عومر يبن ال ختتب",
+        "v0.2-rules": "عمر ابن الختب",
+        "v0.2-vocab": "عمر ابن الخطاب"
+      },
+      {
+        "id": "g034",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "salah ed-din el ayyoubi",
+        "gold": "صلاح الدين الأيوبي",
+        "v0.1": "سله ed-din ال اييوبي",
+        "v0.2-rules": "سلة الدين الأيوبي",
+        "v0.2-vocab": "صلة الدين الأيوبي"
+      },
+      {
+        "id": "g035",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el qahira",
+        "gold": "القاهرة",
+        "v0.1": "ال قهيره",
+        "v0.2-rules": "القهرة",
+        "v0.2-vocab": "القاهرة"
+      },
+      {
+        "id": "g036",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "dimashq",
+        "gold": "دمشق",
+        "v0.1": "ديمشق",
+        "v0.2-rules": "دمشق",
+        "v0.2-vocab": "دمشق"
+      },
+      {
+        "id": "g037",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "baghdad",
+        "gold": "بغداد",
+        "v0.1": "بغدد",
+        "v0.2-rules": "بغدد",
+        "v0.2-vocab": "بغداد"
+      },
+      {
+        "id": "g038",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "bayrut",
+        "gold": "بيروت",
+        "v0.1": "بيروت",
+        "v0.2-rules": "بيروت",
+        "v0.2-vocab": "بيروت"
+      },
+      {
+        "id": "g039",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el kuwait",
+        "gold": "الكويت",
+        "v0.1": "ال كوويت",
+        "v0.2-rules": "الكويت",
+        "v0.2-vocab": "الكويت"
+      },
+      {
+        "id": "g040",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "jidda",
+        "gold": "جدة",
+        "v0.1": "جيدده",
+        "v0.2-rules": "جدة",
+        "v0.2-vocab": "جدة"
+      },
+      {
+        "id": "g041",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "makka",
+        "gold": "مكة",
+        "v0.1": "مككه",
+        "v0.2-rules": "مكة",
+        "v0.2-vocab": "مكة"
+      },
+      {
+        "id": "g042",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "el madina",
+        "gold": "المدينة",
+        "v0.1": "ال مدينه",
+        "v0.2-rules": "المدنة",
+        "v0.2-vocab": "المدينة"
+      },
+      {
+        "id": "g043",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el 6a2if",
+        "gold": "الطائف",
+        "v0.1": "ال طءيف",
+        "v0.2-rules": "الطائف",
+        "v0.2-vocab": "الطائف"
+      },
+      {
+        "id": "g044",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "abha",
+        "gold": "أبها",
+        "v0.1": "ابهه",
+        "v0.2-rules": "أبها",
+        "v0.2-vocab": "أبها"
+      },
+      {
+        "id": "g045",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el dammam",
+        "gold": "الدمام",
+        "v0.1": "ال دممم",
+        "v0.2-rules": "الدمم",
+        "v0.2-vocab": "الدمم"
+      },
+      {
+        "id": "g046",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "tabuk",
+        "gold": "تبوك",
+        "v0.1": "تبوك",
+        "v0.2-rules": "تبك",
+        "v0.2-vocab": "تبك"
+      },
+      {
+        "id": "g047",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "3aseer",
+        "gold": "عسير",
+        "v0.1": "عسير",
+        "v0.2-rules": "عسير",
+        "v0.2-vocab": "عسير"
+      },
+      {
+        "id": "g048",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "najd",
+        "gold": "نجد",
+        "v0.1": "نجد",
+        "v0.2-rules": "نجد",
+        "v0.2-vocab": "نجد"
+      },
+      {
+        "id": "g049",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el 7ijaz",
+        "gold": "الحجاز",
+        "v0.1": "ال حيجز",
+        "v0.2-rules": "الحجز",
+        "v0.2-vocab": "الحجاز"
+      },
+      {
+        "id": "g050",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "el ma3rifa",
+        "gold": "المعرفة",
+        "v0.1": "ال معريفه",
+        "v0.2-rules": "المعرفة",
+        "v0.2-vocab": "المعرفة"
+      },
+      {
+        "id": "g051",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el 3ilm noor",
+        "gold": "العلم نور",
+        "v0.1": "ال عيلم نور",
+        "v0.2-rules": "العلم نور",
+        "v0.2-vocab": "العلم نور"
+      },
+      {
+        "id": "g052",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "el lugha el 3arabiyya",
+        "gold": "اللغة العربية",
+        "v0.1": "ال لوغه ال عربيييه",
+        "v0.2-rules": "اللغة العربية",
+        "v0.2-vocab": "اللغة العربية"
+      },
+      {
+        "id": "g053",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "qawa3id el na7w",
+        "gold": "قواعد النحو",
+        "v0.1": "قوعيد ال نحو",
+        "v0.2-rules": "قواعد النحو",
+        "v0.2-vocab": "قواعد النحو"
+      },
+      {
+        "id": "g054",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "el shi3r el jahili",
+        "gold": "الشعر الجاهلي",
+        "v0.1": "ال شيعر ال جهيلي",
+        "v0.2-rules": "الشعر الجهلي",
+        "v0.2-vocab": "الشعر الجهلي"
+      },
+      {
+        "id": "g055",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el mutanabbi",
+        "gold": "المتنبي",
+        "v0.1": "ال موتنببي",
+        "v0.2-rules": "المتنبي",
+        "v0.2-vocab": "المتنبي"
+      },
+      {
+        "id": "g056",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "ta3reef el dimuqratiyya",
+        "gold": "تعريف الديمقراطية",
+        "v0.1": "تعريف ال ديموقرتيييه",
+        "v0.2-rules": "تعريف الدمقرتية",
+        "v0.2-vocab": "تعريف الديمقراطية"
+      },
+      {
+        "id": "g057",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "el ta2meen el 9i77i",
+        "gold": "التأمين الصحي",
+        "v0.1": "ال تءمين ال صيححي",
+        "v0.2-rules": "التأمين الصحي",
+        "v0.2-vocab": "التأمين الصحي"
+      },
+      {
+        "id": "g058",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "3amaliyyat el ta6weer",
+        "gold": "عمليات التطوير",
+        "v0.1": "عمليييت ال تطوير",
+        "v0.2-rules": "عملية التطوير",
+        "v0.2-vocab": "عملية التطوير"
+      },
+      {
+        "id": "g059",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el bank el markazi",
+        "gold": "البنك المركزي",
+        "v0.1": "ال بنك ال مركزي",
+        "v0.2-rules": "البنك المركزي",
+        "v0.2-vocab": "البنك المركزي"
+      },
+      {
+        "id": "g060",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "barnamaj el ta3awun",
+        "gold": "برنامج التعاون",
+        "v0.1": "برنمج ال تعوون",
+        "v0.2-rules": "برنمج التعون",
+        "v0.2-vocab": "برنامج التعاون"
+      },
+      {
+        "id": "g061",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "ma3na kalimat 7urriyya",
+        "gold": "معنى كلمة حرية",
+        "v0.1": "معنه كليمت حورريييه",
+        "v0.2-rules": "معنة كلمة حرية",
+        "v0.2-vocab": "معنة كلمة حرية"
+      },
+      {
+        "id": "g062",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "ashhar el kutub",
+        "gold": "أشهر الكتب",
+        "v0.1": "اشهر ال كوتوب",
+        "v0.2-rules": "أشهر الكتوب",
+        "v0.2-vocab": "أشهر الكتب"
+      },
+      {
+        "id": "g063",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "aqdam jami3a fi el 3alam",
+        "gold": "أقدم جامعة في العالم",
+        "v0.1": "اقدم جميعه في ال علم",
+        "v0.2-rules": "أقدم جمعة في العلم",
+        "v0.2-vocab": "أقدم جامعة في العالم"
+      },
+      {
+        "id": "g064",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "a6wal nahr fil 3alam",
+        "gold": "أطول نهر في العالم",
+        "v0.1": "اطول نهر فيل علم",
+        "v0.2-rules": "أطول نهر في العلم",
+        "v0.2-vocab": "أطول نهر في العالم"
+      },
+      {
+        "id": "g065",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "a3la qimma jabaliyya",
+        "gold": "أعلى قمة جبلية",
+        "v0.1": "اعله قيممه جبليييه",
+        "v0.2-rules": "أعلة قمة جبلية",
+        "v0.2-vocab": "أعلى قمة جبلية"
+      },
+      {
+        "id": "g066",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "kayfa a7sul 3ala ta2sheera",
+        "gold": "كيف أحصل على تأشيرة",
+        "v0.1": "كيفه احسول عله تءشيره",
+        "v0.2-rules": "كيف أحسول على تأشيرة",
+        "v0.2-vocab": "كيف أحصل على تأشيرة"
+      },
+      {
+        "id": "g067",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "shuroo6 el qubool",
+        "gold": "شروط القبول",
+        "v0.1": "شوروط ال قوبول",
+        "v0.2-rules": "شروط القبول",
+        "v0.2-vocab": "شروط القبول"
+      },
+      {
+        "id": "g068",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "maw3id el imti7an",
+        "gold": "موعد الامتحان",
+        "v0.1": "موعيد ال يمتيحن",
+        "v0.2-rules": "موعيد الامتحان",
+        "v0.2-vocab": "موعيد الامتحان"
+      },
+      {
+        "id": "g069",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "nata2ij el imti7anat",
+        "gold": "نتائج الامتحانات",
+        "v0.1": "نتءيج ال يمتيحنت",
+        "v0.2-rules": "نتائج الامتحنة",
+        "v0.2-vocab": "نتائج الامتحنة"
+      },
+      {
+        "id": "g070",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "ra2s el sana",
+        "gold": "رأس السنة",
+        "v0.1": "رءس ال سنه",
+        "v0.2-rules": "رأس السنة",
+        "v0.2-vocab": "رأس السنة"
+      },
+      {
+        "id": "g071",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "shahr ramadan",
+        "gold": "شهر رمضان",
+        "v0.1": "شهر رمدن",
+        "v0.2-rules": "شهر رمدان",
+        "v0.2-vocab": "شهر رمضان"
+      },
+      {
+        "id": "g072",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "3eed el fi6r",
+        "gold": "عيد الفطر",
+        "v0.1": "عيد ال فيطر",
+        "v0.2-rules": "عيد الفطر",
+        "v0.2-vocab": "عيد الفطر"
+      },
+      {
+        "id": "g073",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el 7ajj wel 3umra",
+        "gold": "الحج والعمرة",
+        "v0.1": "ال حجج ول عومره",
+        "v0.2-rules": "الحج والعمرة",
+        "v0.2-vocab": "الحج والعمرة"
+      },
+      {
+        "id": "g074",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "9alat el jum3a",
+        "gold": "صلاة الجمعة",
+        "v0.1": "صلت ال جومعه",
+        "v0.2-rules": "صلة الجمعة",
+        "v0.2-vocab": "صلة الجمعة"
+      },
+      {
+        "id": "g075",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el masjid el 7aram",
+        "gold": "المسجد الحرام",
+        "v0.1": "ال مسجيد ال حرم",
+        "v0.2-rules": "المسجيد الحرم",
+        "v0.2-vocab": "المسجد الحرام"
+      },
+      {
+        "id": "g076",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "qubbat el sakhra",
+        "gold": "قبة الصخرة",
+        "v0.1": "قوببت ال سخره",
+        "v0.2-rules": "قبة السخرة",
+        "v0.2-vocab": "قبة السخرة"
+      },
+      {
+        "id": "g077",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el ahram",
+        "gold": "الأهرام",
+        "v0.1": "ال اهرم",
+        "v0.2-rules": "الأهرم",
+        "v0.2-vocab": "الأهرام"
+      },
+      {
+        "id": "g078",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "nahr dijla wel furat",
+        "gold": "نهر دجلة والفرات",
+        "v0.1": "نهر ديجله ول فورت",
+        "v0.2-rules": "نهر دجلة والفرة",
+        "v0.2-vocab": "نهر دجلة والفرات"
+      },
+      {
+        "id": "g079",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el ru2ya",
+        "gold": "الرؤية",
+        "v0.1": "ال روءيه",
+        "v0.2-rules": "الرؤية",
+        "v0.2-vocab": "الرؤية"
+      },
+      {
+        "id": "g080",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "el bee2a",
+        "gold": "البيئة",
+        "v0.1": "ال بيءه",
+        "v0.2-rules": "البيئ",
+        "v0.2-vocab": "البيئ"
+      },
+      {
+        "id": "g081",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "shlonak",
+        "gold": "شلونك",
+        "v0.1": "شلونك",
+        "v0.2-rules": "شلونك",
+        "v0.2-vocab": "شلونك"
+      },
+      {
+        "id": "g082",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "wain ri7t",
+        "gold": "وين رحت",
+        "v0.1": "وين ريحت",
+        "v0.2-rules": "وين رحت",
+        "v0.2-vocab": "وين رحت"
+      },
+      {
+        "id": "g083",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "wesh tabi",
+        "gold": "وش تبي",
+        "v0.1": "وش تبي",
+        "v0.2-rules": "وش تبي",
+        "v0.2-vocab": "وش تبي"
+      },
+      {
+        "id": "g084",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "abi aroo7 el ma6ar",
+        "gold": "أبي أروح المطار",
+        "v0.1": "ابي اروح ال مطر",
+        "v0.2-rules": "أبي أروح المطر",
+        "v0.2-vocab": "أبي أروح المطار"
+      },
+      {
+        "id": "g085",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "ya36eek el 3afya",
+        "gold": "يعطيك العافية",
+        "v0.1": "يعطيك ال عفيه",
+        "v0.2-rules": "يعطيك العفية",
+        "v0.2-vocab": "يعطيك العفية"
+      },
+      {
+        "id": "g086",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "allah ysallmak",
+        "gold": "الله يسلمك",
+        "v0.1": "الله يسللمك",
+        "v0.2-rules": "الله يسلمك",
+        "v0.2-vocab": "الله يسلمك"
+      },
+      {
+        "id": "g087",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "wayed zain",
+        "gold": "وايد زين",
+        "v0.1": "ويد زين",
+        "v0.2-rules": "ويد زين",
+        "v0.2-vocab": "وايد زين"
+      },
+      {
+        "id": "g088",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "ba3dain",
+        "gold": "بعدين",
+        "v0.1": "بعدين",
+        "v0.2-rules": "بعدين",
+        "v0.2-vocab": "بعدين"
+      },
+      {
+        "id": "g089",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "el 7een",
+        "gold": "الحين",
+        "v0.1": "ال حين",
+        "v0.2-rules": "الحين",
+        "v0.2-vocab": "الحين"
+      },
+      {
+        "id": "g090",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "ween el 9aydaliyya",
+        "gold": "وين الصيدلية",
+        "v0.1": "وين ال صيدليييه",
+        "v0.2-rules": "وين الصيدلية",
+        "v0.2-vocab": "وين الصيدلية"
+      },
+      {
+        "id": "g091",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "3indi maw3id fil mustashfa",
+        "gold": "عندي موعد في المستشفى",
+        "v0.1": "عيندي موعيد فيل موستشفه",
+        "v0.2-rules": "عندي موعيد في المستشفة",
+        "v0.2-vocab": "عندي موعيد في المستشفة"
+      },
+      {
+        "id": "g092",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "kam el si3r",
+        "gold": "كم السعر",
+        "v0.1": "كم ال سيعر",
+        "v0.2-rules": "كم السعر",
+        "v0.2-vocab": "كم السعر"
+      },
+      {
+        "id": "g093",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "yalla nrou7",
+        "gold": "يلا نروح",
+        "v0.1": "يلله نروح",
+        "v0.2-rules": "يلة نروح",
+        "v0.2-vocab": "يلة نروح"
+      },
+      {
+        "id": "g094",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "3a6ni ragmak",
+        "gold": "عطني رقمك",
+        "v0.1": "عطني رجمك",
+        "v0.2-rules": "عطني رجمك",
+        "v0.2-vocab": "عطني رجمك"
+      },
+      {
+        "id": "g095",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "gahwa 3arabiyya",
+        "gold": "قهوة عربية",
+        "v0.1": "جهوه عربيييه",
+        "v0.2-rules": "جهوة عربية",
+        "v0.2-vocab": "جهوة عربية"
+      },
+      {
+        "id": "g096",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "el gabila",
+        "gold": "القبيلة",
+        "v0.1": "ال جبيله",
+        "v0.2-rules": "الجبلة",
+        "v0.2-vocab": "القبيلة"
+      },
+      {
+        "id": "g097",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "6ayyib",
+        "gold": "طيب",
+        "v0.1": "طيييب",
+        "v0.2-rules": "طيب",
+        "v0.2-vocab": "طيب"
+      },
+      {
+        "id": "g098",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "mo mushkila",
+        "gold": "مو مشكلة",
+        "v0.1": "مو موشكيله",
+        "v0.2-rules": "مو مشكلة",
+        "v0.2-vocab": "مو مشكلة"
+      },
+      {
+        "id": "g099",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "shfeek",
+        "gold": "شفيك",
+        "v0.1": "شفيك",
+        "v0.2-rules": "شفيك",
+        "v0.2-vocab": "شفيك"
+      },
+      {
+        "id": "g100",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "7ayyak allah",
+        "gold": "حياك الله",
+        "v0.1": "حييك الله",
+        "v0.2-rules": "حيك الله",
+        "v0.2-vocab": "حيك الله"
+      },
+      {
+        "id": "g101",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "el 9ub7",
+        "gold": "الصبح",
+        "v0.1": "ال صوبح",
+        "v0.2-rules": "الصبح",
+        "v0.2-vocab": "الصبح"
+      },
+      {
+        "id": "g102",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "9aba7 el khair",
+        "gold": "صباح الخير",
+        "v0.1": "صبح ال خير",
+        "v0.2-rules": "صبح الخير",
+        "v0.2-vocab": "صباح الخير"
+      },
+      {
+        "id": "g103",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "masa2 el noor",
+        "gold": "مساء النور",
+        "v0.1": "مسء ال نور",
+        "v0.2-rules": "مساء النور",
+        "v0.2-vocab": "مساء النور"
+      },
+      {
+        "id": "g104",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "ana ta3ban",
+        "gold": "أنا تعبان",
+        "v0.1": "انا تعبن",
+        "v0.2-rules": "أنا تعبان",
+        "v0.2-vocab": "أنا تعبان"
+      },
+      {
+        "id": "g105",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "el jaw 7arr",
+        "gold": "الجو حار",
+        "v0.1": "ال جو حرر",
+        "v0.2-rules": "الجو حر",
+        "v0.2-vocab": "الجو حر"
+      },
+      {
+        "id": "g106",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "wish el salfa",
+        "gold": "وش السالفة",
+        "v0.1": "ويش ال سلفه",
+        "v0.2-rules": "وش السلفة",
+        "v0.2-vocab": "وش السالفة"
+      },
+      {
+        "id": "g107",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "abu 3abdallah",
+        "gold": "أبو عبدالله",
+        "v0.1": "ابو عبدلله",
+        "v0.2-rules": "أبو عبدلة",
+        "v0.2-vocab": "أبو عبدلة"
+      },
+      {
+        "id": "g108",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "el dawam",
+        "gold": "الدوام",
+        "v0.1": "ال دوم",
+        "v0.2-rules": "الدوم",
+        "v0.2-vocab": "الدوام"
+      },
+      {
+        "id": "g109",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "el rawatib",
+        "gold": "الرواتب",
+        "v0.1": "ال روتيب",
+        "v0.2-rules": "الرواتب",
+        "v0.2-vocab": "الرواتب"
+      },
+      {
+        "id": "g110",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "ma a3rif",
+        "gold": "ما أعرف",
+        "v0.1": "ما اعريف",
+        "v0.2-rules": "ما أعريف",
+        "v0.2-vocab": "ما أعرف"
+      },
+      {
+        "id": "g111",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "5alas",
+        "gold": "خلاص",
+        "v0.1": "خلس",
+        "v0.2-rules": "خلس",
+        "v0.2-vocab": "خلس"
+      },
+      {
+        "id": "g112",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "e9-9ayf",
+        "gold": "الصيف",
+        "v0.1": "e9-9ayf",
+        "v0.2-rules": "الصيف",
+        "v0.2-vocab": "الصيف"
+      },
+      {
+        "id": "g113",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "ad-dawri as-sa3udi",
+        "gold": "الدوري السعودي",
+        "v0.1": "ad-dawri as-sa3udi",
+        "v0.2-rules": "الدوري السعدي",
+        "v0.2-vocab": "الدوري السعودي"
+      },
+      {
+        "id": "g114",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "el 9e7a",
+        "gold": "الصحة",
+        "v0.1": "ال صحه",
+        "v0.2-rules": "الصحة",
+        "v0.2-vocab": "الصحة"
+      },
+      {
+        "id": "g115",
+        "variety": "gulf",
+        "split": "dev",
+        "arabizi": "fi el bait",
+        "gold": "في البيت",
+        "v0.1": "في ال بيت",
+        "v0.2-rules": "في البيت",
+        "v0.2-vocab": "في البيت"
+      },
+      {
+        "id": "g116",
+        "variety": "gulf",
+        "split": "test",
+        "arabizi": "Wein el Ma6ar?",
+        "gold": "وين المطار؟",
+        "v0.1": "وين ال مطر؟",
+        "v0.2-rules": "وين المطر؟",
+        "v0.2-vocab": "وين المطار؟"
+      },
+      {
+        "id": "g117",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "ezzayak",
+        "gold": "إزيك",
+        "v0.1": "اززيك",
+        "v0.2-rules": "الزيك",
+        "v0.2-vocab": "الزيك"
+      },
+      {
+        "id": "g118",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "3amel eh",
+        "gold": "عامل إيه",
+        "v0.1": "عمل اه",
+        "v0.2-rules": "عمل إيه",
+        "v0.2-vocab": "عمل إيه"
+      },
+      {
+        "id": "g119",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "ana 3ayez a2ra",
+        "gold": "أنا عايز أقرأ",
+        "v0.1": "انا عيز اءره",
+        "v0.2-rules": "أنا عيز أأرة",
+        "v0.2-vocab": "أنا عيز أأرة"
+      },
+      {
+        "id": "g120",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "fen el ma7atta",
+        "gold": "فين المحطة",
+        "v0.1": "فن ال محتته",
+        "v0.2-rules": "فين المحتة",
+        "v0.2-vocab": "فين المحطة"
+      },
+      {
+        "id": "g121",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "el 2ahwa",
+        "gold": "القهوة",
+        "v0.1": "ال اهوه",
+        "v0.2-rules": "الأهوة",
+        "v0.2-vocab": "الأهوة"
+      },
+      {
+        "id": "g122",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "2oltlak",
+        "gold": "قلتلك",
+        "v0.1": "اولتلك",
+        "v0.2-rules": "ألتلك",
+        "v0.2-vocab": "ألتلك"
+      },
+      {
+        "id": "g123",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "mish 3aref",
+        "gold": "مش عارف",
+        "v0.1": "ميش عرف",
+        "v0.2-rules": "مش عرف",
+        "v0.2-vocab": "مش عرف"
+      },
+      {
+        "id": "g124",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "delwa2ty",
+        "gold": "دلوقتي",
+        "v0.1": "دلوءتي",
+        "v0.2-rules": "دلوأتي",
+        "v0.2-vocab": "دلوأتي"
+      },
+      {
+        "id": "g125",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "keda",
+        "gold": "كده",
+        "v0.1": "كده",
+        "v0.2-rules": "كده",
+        "v0.2-vocab": "كده"
+      },
+      {
+        "id": "g126",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "leh",
+        "gold": "ليه",
+        "v0.1": "له",
+        "v0.2-rules": "ليه",
+        "v0.2-vocab": "ليه"
+      },
+      {
+        "id": "g127",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "emta",
+        "gold": "إمتى",
+        "v0.1": "امته",
+        "v0.2-rules": "امتة",
+        "v0.2-vocab": "امتة"
+      },
+      {
+        "id": "g128",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "ba7ebbak",
+        "gold": "بحبك",
+        "v0.1": "بحببك",
+        "v0.2-rules": "بحبك",
+        "v0.2-vocab": "بحبك"
+      },
+      {
+        "id": "g129",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "en-naharda",
+        "gold": "النهارده",
+        "v0.1": "en-naharda",
+        "v0.2-rules": "النهردة",
+        "v0.2-vocab": "النهردة"
+      },
+      {
+        "id": "g130",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "et-ta3leem fi masr",
+        "gold": "التعليم في مصر",
+        "v0.1": "et-ta3leem في مسر",
+        "v0.2-rules": "التعليم في مسر",
+        "v0.2-vocab": "التعليم في مصر"
+      },
+      {
+        "id": "g131",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "el-gam3a",
+        "gold": "الجامعة",
+        "v0.1": "el-gam3a",
+        "v0.2-rules": "الجمعة",
+        "v0.2-vocab": "الجامعة"
+      },
+      {
+        "id": "g132",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "el 3arabiyya 3attalet",
+        "gold": "العربية عطلت",
+        "v0.1": "ال عربيييه عتتلت",
+        "v0.2-rules": "العربية عتالت",
+        "v0.2-vocab": "العربية عتالت"
+      },
+      {
+        "id": "g133",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "ma3lesh",
+        "gold": "معلش",
+        "v0.1": "معلش",
+        "v0.2-rules": "معلش",
+        "v0.2-vocab": "معلش"
+      },
+      {
+        "id": "g134",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "kwayyes",
+        "gold": "كويس",
+        "v0.1": "كوييس",
+        "v0.2-rules": "كويس",
+        "v0.2-vocab": "كويس"
+      },
+      {
+        "id": "g135",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "ya3ni eh",
+        "gold": "يعني إيه",
+        "v0.1": "يعني اه",
+        "v0.2-rules": "يعني إيه",
+        "v0.2-vocab": "يعني إيه"
+      },
+      {
+        "id": "g136",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "3ala fekra",
+        "gold": "على فكرة",
+        "v0.1": "عله فكره",
+        "v0.2-rules": "على فكرة",
+        "v0.2-vocab": "على فكرة"
+      },
+      {
+        "id": "g137",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "el saa3a kam",
+        "gold": "الساعة كام",
+        "v0.1": "ال ساعه كم",
+        "v0.2-rules": "الساعة كم",
+        "v0.2-vocab": "الساعة كم"
+      },
+      {
+        "id": "g138",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "bel zabt",
+        "gold": "بالظبط",
+        "v0.1": "بل زبت",
+        "v0.2-rules": "بالزبت",
+        "v0.2-vocab": "بالزبت"
+      },
+      {
+        "id": "g139",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "we kaman",
+        "gold": "وكمان",
+        "v0.1": "وا كمن",
+        "v0.2-rules": "وكمان",
+        "v0.2-vocab": "وكما"
+      },
+      {
+        "id": "g140",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "3ayzeen nesafer",
+        "gold": "عايزين نسافر",
+        "v0.1": "عيزين نسفر",
+        "v0.2-rules": "عيزين نسفر",
+        "v0.2-vocab": "عيزين نسفر"
+      },
+      {
+        "id": "g141",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "bokra",
+        "gold": "بكرة",
+        "v0.1": "بوكره",
+        "v0.2-rules": "بكرة",
+        "v0.2-vocab": "بكرة"
+      },
+      {
+        "id": "g142",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "ezzay a3mel da",
+        "gold": "إزاي أعمل ده",
+        "v0.1": "اززي اعمل دا",
+        "v0.2-rules": "إزاي أعمل ده",
+        "v0.2-vocab": "إزاي أعمال ده"
+      },
+      {
+        "id": "g143",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "3ashan",
+        "gold": "عشان",
+        "v0.1": "عشن",
+        "v0.2-rules": "عشان",
+        "v0.2-vocab": "عشان"
+      },
+      {
+        "id": "g144",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "lessa",
+        "gold": "لسه",
+        "v0.1": "لسسه",
+        "v0.2-rules": "لسة",
+        "v0.2-vocab": "لسة"
+      },
+      {
+        "id": "g145",
+        "variety": "egyptian",
+        "split": "dev",
+        "arabizi": "el fotoor",
+        "gold": "الفطور",
+        "v0.1": "ال فوتور",
+        "v0.2-rules": "الفتور",
+        "v0.2-vocab": "الفتور"
+      },
+      {
+        "id": "g146",
+        "variety": "egyptian",
+        "split": "test",
+        "arabizi": "fel-beit",
+        "gold": "في البيت",
+        "v0.1": "fel-beit",
+        "v0.2-rules": "في البيت",
+        "v0.2-vocab": "في البيت"
+      },
+      {
+        "id": "g147",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "shu ismak",
+        "gold": "شو اسمك",
+        "v0.1": "شو يسمك",
+        "v0.2-rules": "شو اسمك",
+        "v0.2-vocab": "شو اسمك"
+      },
+      {
+        "id": "g148",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "kifak",
+        "gold": "كيفك",
+        "v0.1": "كيفك",
+        "v0.2-rules": "كيفك",
+        "v0.2-vocab": "كيفك"
+      },
+      {
+        "id": "g149",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "keefik ya 7elwe",
+        "gold": "كيفك يا حلوة",
+        "v0.1": "كيفيك يا حلوه",
+        "v0.2-rules": "كيفك يا حلوة",
+        "v0.2-vocab": "كيفك يا حلوة"
+      },
+      {
+        "id": "g150",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "2addesh 7a2o",
+        "gold": "قديش حقه",
+        "v0.1": "اددش حءو",
+        "v0.2-rules": "أدش حؤو",
+        "v0.2-vocab": "أدش حؤو"
+      },
+      {
+        "id": "g151",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "baddi rou7 3ala el beit",
+        "gold": "بدي روح على البيت",
+        "v0.1": "بددي روح عله ال بيت",
+        "v0.2-rules": "بدي روح على البيت",
+        "v0.2-vocab": "بدي روح على البيت"
+      },
+      {
+        "id": "g152",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "wein el ma63am",
+        "gold": "وين المطعم",
+        "v0.1": "وين ال مطعم",
+        "v0.2-rules": "وين المطعم",
+        "v0.2-vocab": "وين المطعم"
+      },
+      {
+        "id": "g153",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "halla2",
+        "gold": "هلق",
+        "v0.1": "هللء",
+        "v0.2-rules": "هلاء",
+        "v0.2-vocab": "هلاء"
+      },
+      {
+        "id": "g154",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "ktir 7elo",
+        "gold": "كتير حلو",
+        "v0.1": "كتير حلو",
+        "v0.2-rules": "كتير حلو",
+        "v0.2-vocab": "كتير حاله"
+      },
+      {
+        "id": "g155",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "shou 3am ta3mel",
+        "gold": "شو عم تعمل",
+        "v0.1": "شو عم تعمل",
+        "v0.2-rules": "شو عم تعمل",
+        "v0.2-vocab": "شو عام تعمل"
+      },
+      {
+        "id": "g156",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "ma ba3ref",
+        "gold": "ما بعرف",
+        "v0.1": "ما بعرف",
+        "v0.2-rules": "ما بعرف",
+        "v0.2-vocab": "ما بعرف"
+      },
+      {
+        "id": "g157",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "mni7",
+        "gold": "منيح",
+        "v0.1": "منيح",
+        "v0.2-rules": "منيح",
+        "v0.2-vocab": "منح"
+      },
+      {
+        "id": "g158",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "el jam3a",
+        "gold": "الجامعة",
+        "v0.1": "ال جمعه",
+        "v0.2-rules": "الجمعة",
+        "v0.2-vocab": "الجامعة"
+      },
+      {
+        "id": "g159",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "bel madrase",
+        "gold": "بالمدرسة",
+        "v0.1": "بل مدرسه",
+        "v0.2-rules": "بالمدرسة",
+        "v0.2-vocab": "بالمدرسة"
+      },
+      {
+        "id": "g160",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "tfaddal",
+        "gold": "تفضل",
+        "v0.1": "تفددل",
+        "v0.2-rules": "تفدل",
+        "v0.2-vocab": "تفدل"
+      },
+      {
+        "id": "g161",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "3anjad",
+        "gold": "عنجد",
+        "v0.1": "عنجد",
+        "v0.2-rules": "عنجد",
+        "v0.2-vocab": "عنجد"
+      },
+      {
+        "id": "g162",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "shu bteshrab",
+        "gold": "شو بتشرب",
+        "v0.1": "شو بتشرب",
+        "v0.2-rules": "شو بتشرب",
+        "v0.2-vocab": "شو بتشرب"
+      },
+      {
+        "id": "g163",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "ahla w sahla",
+        "gold": "أهلا وسهلا",
+        "v0.1": "اهله و سهله",
+        "v0.2-rules": "أهلة وسهلة",
+        "v0.2-vocab": "أهلى وسهلة"
+      },
+      {
+        "id": "g164",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "mar7aba",
+        "gold": "مرحبا",
+        "v0.1": "مرحبه",
+        "v0.2-rules": "مرحبة",
+        "v0.2-vocab": "مرحبة"
+      },
+      {
+        "id": "g165",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "shukran ktir",
+        "gold": "شكرا كتير",
+        "v0.1": "شوكرن كتير",
+        "v0.2-rules": "شكران كتير",
+        "v0.2-vocab": "شكران كتير"
+      },
+      {
+        "id": "g166",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "el 6a2s bared",
+        "gold": "الطقس بارد",
+        "v0.1": "ال طءس برد",
+        "v0.2-rules": "الطأس برد",
+        "v0.2-vocab": "الطأس برد"
+      },
+      {
+        "id": "g167",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "ra7 ishtri sayyara",
+        "gold": "رح اشتري سيارة",
+        "v0.1": "رح يشتري سييره",
+        "v0.2-rules": "رح اشتري سيرة",
+        "v0.2-vocab": "رح اشتري سيرة"
+      },
+      {
+        "id": "g168",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "l-sayyara",
+        "gold": "السيارة",
+        "v0.1": "l-sayyara",
+        "v0.2-rules": "السيرة",
+        "v0.2-vocab": "السيرة"
+      },
+      {
+        "id": "g169",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "men wein inta",
+        "gold": "من وين انت",
+        "v0.1": "من وين ينته",
+        "v0.2-rules": "من وين انت",
+        "v0.2-vocab": "من وين انت"
+      },
+      {
+        "id": "g170",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "7abibi",
+        "gold": "حبيبي",
+        "v0.1": "حبيبي",
+        "v0.2-rules": "حببي",
+        "v0.2-vocab": "حبيبي"
+      },
+      {
+        "id": "g171",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "el ta3leem bi lubnan",
+        "gold": "التعليم بلبنان",
+        "v0.1": "ال تعليم بي لوبنن",
+        "v0.2-rules": "التعليم بلبنان",
+        "v0.2-vocab": "التعليم بلبنان"
+      },
+      {
+        "id": "g172",
+        "variety": "levantine",
+        "split": "test",
+        "arabizi": "is-sayyara el jdeede",
+        "gold": "السيارة الجديدة",
+        "v0.1": "is-sayyara ال جديده",
+        "v0.2-rules": "السيرة الجديدة",
+        "v0.2-vocab": "السيرة الجديدة"
+      },
+      {
+        "id": "g173",
+        "variety": "levantine",
+        "split": "dev",
+        "arabizi": "wil-awlad",
+        "gold": "والأولاد",
+        "v0.1": "wil-awlad",
+        "v0.2-rules": "والأولد",
+        "v0.2-vocab": "والأولد"
+      },
+      {
+        "id": "g174",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "wa el kitab",
+        "gold": "والكتاب",
+        "v0.1": "وا ال كيتب",
+        "v0.2-rules": "والكتب",
+        "v0.2-vocab": "والكتب"
+      },
+      {
+        "id": "g175",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "li-ahmad",
+        "gold": "لأحمد",
+        "v0.1": "li-ahmad",
+        "v0.2-rules": "لأهمد",
+        "v0.2-vocab": "لأحمد"
+      },
+      {
+        "id": "g176",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "lil-6ullab",
+        "gold": "للطلاب",
+        "v0.1": "lil-6ullab",
+        "v0.2-rules": "للطلب",
+        "v0.2-vocab": "للطلب"
+      },
+      {
+        "id": "g177",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "bil-3arabi",
+        "gold": "بالعربي",
+        "v0.1": "bil-3arabi",
+        "v0.2-rules": "بالعربي",
+        "v0.2-vocab": "بالعربي"
+      },
+      {
+        "id": "g178",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "w-el-kahraba2",
+        "gold": "والكهرباء",
+        "v0.1": "w-el-kahraba2",
+        "v0.2-rules": "والكهرباء",
+        "v0.2-vocab": "والكهرباء"
+      },
+      {
+        "id": "g179",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "ma7attat el qi6ar",
+        "gold": "محطة القطار",
+        "v0.1": "محتتت ال قيطر",
+        "v0.2-rules": "محتة القطر",
+        "v0.2-vocab": "محطة القطر"
+      },
+      {
+        "id": "g180",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "ma3 el salama",
+        "gold": "مع السلامة",
+        "v0.1": "مع ال سلمه",
+        "v0.2-rules": "مع السلمة",
+        "v0.2-vocab": "مع السلمى"
+      },
+      {
+        "id": "g181",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "eth-thaqafa",
+        "gold": "الثقافة",
+        "v0.1": "eth-thaqafa",
+        "v0.2-rules": "الثقفة",
+        "v0.2-vocab": "الثقفى"
+      },
+      {
+        "id": "g182",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "en-nas",
+        "gold": "الناس",
+        "v0.1": "en-nas",
+        "v0.2-rules": "النس",
+        "v0.2-vocab": "الناس"
+      },
+      {
+        "id": "g183",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "er-rajul",
+        "gold": "الرجل",
+        "v0.1": "er-rajul",
+        "v0.2-rules": "الرجول",
+        "v0.2-vocab": "الرجل"
+      },
+      {
+        "id": "g184",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "az-zaman el jameel",
+        "gold": "الزمن الجميل",
+        "v0.1": "az-zaman ال جميل",
+        "v0.2-rules": "الزمان الجميل",
+        "v0.2-vocab": "الزمن الجميل"
+      },
+      {
+        "id": "g185",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "el-3eed",
+        "gold": "العيد",
+        "v0.1": "el-3eed",
+        "v0.2-rules": "العيد",
+        "v0.2-vocab": "العيد"
+      },
+      {
+        "id": "g186",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "ed-dars el awwal",
+        "gold": "الدرس الأول",
+        "v0.1": "ed-dars ال اوول",
+        "v0.2-rules": "الدرس الأول",
+        "v0.2-vocab": "الدرس الأول"
+      },
+      {
+        "id": "g187",
+        "variety": "msa",
+        "split": "dev",
+        "arabizi": "at-ta3leem el 3aali",
+        "gold": "التعليم العالي",
+        "v0.1": "at-ta3leem ال عالي",
+        "v0.2-rules": "التعليم العالي",
+        "v0.2-vocab": "التعليم العالي"
+      },
+      {
+        "id": "g188",
+        "variety": "msa",
+        "split": "test",
+        "arabizi": "a5i",
+        "gold": "أخي",
+        "v0.1": "اخي",
+        "v0.2-rules": "أخي",
+        "v0.2-vocab": "أخي"
+      }
+    ]
+  }
+}
