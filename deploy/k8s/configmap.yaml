@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sanad-pipeline
+data:
+  # Mounted at /etc/sanad/pipeline.yaml and read via SANAD_PIPELINE_CONFIG.
+  # Same structure as configs/pipeline.yaml. The hybrid block needs an image built with the
+  # [dense] extra and the embedding model available in the HF cache.
+  pipeline.yaml: |
+    chunker: {kind: sentence, max_chars: 800, overlap: 1}
+    retriever: {kind: bm25}
+    # retriever:
+    #   kind: hybrid
+    #   fusion: rrf
+    #   retrievers:
+    #     - {kind: bm25}
+    #     - {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small},
+    #        store: {kind: qdrant, url: "http://sanad-qdrant:6333"}}
+    query_processors: [{kind: arabizi_to_arabic}, {kind: dialect_to_msa}]
+    top_k: 4
+    input_guard: true
+    output_guard: true
+    min_grounding_overlap: 0.5
+    llm: {temperature: 0.0, max_tokens: 256}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sanad-api-env
+data:
+  SANAD_PIPELINE_CONFIG: /etc/sanad/pipeline.yaml
+  # Replace with json:/data/corpus.json and mount your corpus (ConfigMap, PVC or init container).
+  SANAD_CORPUS: fixture:mini_ar
+  SANAD_LLM_BASE_URL: http://sanad-llm:8000/v1
+  SANAD_LLM_MODEL: qwen2.5-1.5b-instruct
+  SANAD_LOG_JSON: "1"
+  SANAD_LOG_LEVEL: INFO

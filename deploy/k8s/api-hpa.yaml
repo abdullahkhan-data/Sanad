@@ -1,0 +1,24 @@
+# Each replica builds its own in-memory index at startup, so scaling out costs memory and startup
+# time per pod. Tune minReplicas/maxReplicas to the corpus size and the LLM backend's capacity:
+# the generator, not the API, is usually the bottleneck.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: sanad-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: sanad-api
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300

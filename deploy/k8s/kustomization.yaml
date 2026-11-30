@@ -1,0 +1,25 @@
+# kubectl apply -k deploy/k8s            (plain Kubernetes)
+# kubectl apply -k deploy/k8s/openshift  (OpenShift: adds a Route, defers UIDs to the SCC)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sanad
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: sanad
+    includeSelectors: false
+resources:
+  - namespace.yaml
+  - serviceaccounts.yaml
+  - configmap.yaml
+  - api-deployment.yaml
+  - api-service.yaml
+  - api-hpa.yaml
+  - api-pdb.yaml
+  - llm.yaml
+  - qdrant.yaml
+  - networkpolicy.yaml
+# Point the placeholder image at your registry and tag, for example:
+# images:
+#   - name: <your-registry>/sanad
+#     newName: <your-registry>/ai/sanad
+#     newTag: 0.1.0

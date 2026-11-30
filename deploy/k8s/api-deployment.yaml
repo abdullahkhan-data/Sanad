@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sanad-api
+  labels:
+    app.kubernetes.io/name: sanad
+    app.kubernetes.io/component: api
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sanad
+      app.kubernetes.io/component: api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sanad
+        app.kubernetes.io/component: api
+    spec:
+      serviceAccountName: sanad-api
+      automountServiceAccountToken: false
+      # No fixed runAsUser: the image already runs as UID 10001, and OpenShift's restricted SCC
+      # substitutes an arbitrary UID in group 0, which the image supports.
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: <your-registry>/sanad:0.1.0
+          imagePullPolicy: IfNotPresent
+          args: ["sanad", "serve", "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: sanad-api-env
+          env:
+            # Optional bearer token for the LLM endpoint. Create the Secret out of band:
+            #   kubectl -n sanad create secret generic sanad-llm-credentials --from-literal=api-key=<value>
+            - name: SANAD_LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sanad-llm-credentials
+                  key: api-key
+                  optional: true
+            - name: SANAD_QDRANT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sanad-qdrant-credentials
+                  key: api-key
+                  optional: true
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: pipeline-config
+              mountPath: /etc/sanad
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: pipeline-config
+          configMap:
+            name: sanad-pipeline
+        - name: tmp
+          emptyDir:
+            sizeLimit: 512Mi

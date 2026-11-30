@@ -1,0 +1,152 @@
+# Local on-prem stack: Sanad API + Qdrant + Ollama (default) or vLLM (profile "vllm").
+#
+#   docker compose up -d --build          # API on http://127.0.0.1:8000
+#   docker compose --profile vllm up -d   # also start vLLM (NVIDIA GPU required)
+#
+# To send generation to vLLM instead of Ollama:
+#   SANAD_LLM_BASE_URL=http://vllm:8000/v1 SANAD_LLM_MODEL=qwen2.5-1.5b-instruct \
+#     docker compose --profile vllm up -d
+#
+# The default pipeline (configs/pipeline.yaml) uses BM25 and does not need Qdrant. Qdrant is
+# used when the pipeline config selects a dense or hybrid retriever with
+# store: {kind: qdrant, url: "http://qdrant:6333"} (requires an image built with the [dense] extra).
+# No service except the API publishes a port, and the API binds to localhost only.
+
+name: sanad
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *hardening
+    build:
+      context: .
+    image: sanad:0.1.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      SANAD_LLM_BASE_URL: ${SANAD_LLM_BASE_URL:-http://ollama:11434/v1}
+      SANAD_LLM_MODEL: ${SANAD_LLM_MODEL:-qwen2.5:1.5b}
+      # Only needed when the endpoint requires a key; never hard-code it here.
+      SANAD_LLM_API_KEY: ${SANAD_LLM_API_KEY:-}
+      SANAD_PIPELINE_CONFIG: /app/configs/pipeline.yaml
+      SANAD_CORPUS: fixture:mini_ar
+      SANAD_LOG_JSON: "1"
+      SANAD_LOG_LEVEL: INFO
+    # To serve your own corpus, mount it read-only and point SANAD_CORPUS at it:
+    # volumes:
+    #   - ./data/corpus.json:/data/corpus.json:ro
+    # and set SANAD_CORPUS: json:/data/corpus.json
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop:
+      - ALL
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=4).status == 200 else 1)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  qdrant:
+    <<: *hardening
+    image: qdrant/qdrant:v1.12.4
+    environment:
+      # For anything beyond a single-host test, set a key here and give the API the same value
+      # in SANAD_QDRANT_API_KEY (both read from your shell or an untracked .env file):
+      # QDRANT__SERVICE__API_KEY: ${SANAD_QDRANT_API_KEY}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes:
+      - qdrant-storage:/qdrant/storage
+    healthcheck:
+      # The image has bash but not curl; probe the HTTP port.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    <<: *hardening
+    image: ollama/ollama:0.5.4
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    # NVIDIA GPU (requires the NVIDIA Container Toolkit on the host):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # One-shot model pull. Needs registry access; in air-gapped sites pre-load the
+  # ollama-models volume instead (see docs/deployment.md) and skip this service.
+  ollama-pull:
+    image: ollama/ollama:0.5.4
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    command: ["pull", "${SANAD_LLM_MODEL:-qwen2.5:1.5b}"]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+  vllm:
+    <<: *hardening
+    profiles: ["vllm"]
+    image: vllm/vllm-openai:v0.6.4.post1
+    command:
+      - --model
+      - Qwen/Qwen2.5-1.5B-Instruct
+      - --served-model-name
+      - qwen2.5-1.5b-instruct
+      - --port
+      - "8000"
+    environment:
+      HF_HOME: /models/hf
+      # Set to 1 once the model is in the volume, so nothing is fetched at runtime.
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
+      # Optional: require a bearer token; give the API the same value in SANAD_LLM_API_KEY.
+      # VLLM_API_KEY: ${SANAD_LLM_API_KEY}
+    volumes:
+      - vllm-models:/models
+    shm_size: "2gb"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 300s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  qdrant-storage:
+  ollama-models:
+  vllm-models:

@@ -1,0 +1,110 @@
+# Default deny for ingress in the namespace, then explicit allows:
+#   ingress controller -> api:8000
+#   api -> llm:8000, api -> qdrant:6333, api -> cluster DNS (api egress is limited to these)
+#   api -> llm and api -> qdrant are the only ingress paths to those pods
+# Adjust the ingress-controller selectors to your cluster. The llm pod's egress is left open so
+# it can download weights on first start; restrict it once the model cache is populated.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sanad-api
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: sanad
+      app.kubernetes.io/component: api
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        # ingress-nginx on plain Kubernetes
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+        # OpenShift router
+        - namespaceSelector:
+            matchLabels:
+              network.openshift.io/policy-group: ingress
+        # Uncomment to let Prometheus scrape /metrics:
+        # - namespaceSelector:
+        #     matchLabels:
+        #       kubernetes.io/metadata.name: monitoring
+      ports:
+        - port: 8000
+          protocol: TCP
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: sanad
+              app.kubernetes.io/component: llm
+      ports:
+        - port: 8000
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: sanad
+              app.kubernetes.io/component: vectorstore
+      ports:
+        - port: 6333
+          protocol: TCP
+    # Cluster DNS: kube-dns/CoreDNS listens on 53, OpenShift's dns-default pods on 5353.
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+        - port: 5353
+          protocol: UDP
+        - port: 5353
+          protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sanad-llm
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: sanad
+      app.kubernetes.io/component: llm
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: sanad
+              app.kubernetes.io/component: api
+      ports:
+        - port: 8000
+          protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sanad-qdrant
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: sanad
+      app.kubernetes.io/component: vectorstore
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: sanad
+              app.kubernetes.io/component: api
+      ports:
+        - port: 6333
+          protocol: TCP

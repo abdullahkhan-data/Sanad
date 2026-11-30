@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in Sanad does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For security vulnerabilities, do not use this form; follow SECURITY.md.
+        Please remove any personal data, confidential text, API keys or internal URLs from what you paste.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Commands, a minimal config YAML, and the dataset spec (for example fixture:mini_ar).
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output or traceback
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Sanad version or commit
+      description: Output of `sanad --version` or the git commit.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Retrieval / robustness
+        - Ladder
+        - Faithfulness judge / calibration
+        - RAG eval
+        - Injection
+        - HTTP service
+        - Docker / Kubernetes / OpenShift
+        - Reports / site / gate
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, installed extras, LLM server and model (for example Ollama with qwen2.5:1.5b).

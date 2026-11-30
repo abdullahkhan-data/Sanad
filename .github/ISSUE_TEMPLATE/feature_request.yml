@@ -1,0 +1,35 @@
+name: Feature request
+description: Propose a new metric, perturbation, defense, backend or other improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What question can Sanad not answer today, or what is hard to do?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What you would add or change, and which module or config it touches.
+    validations:
+      required: true
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: How it would be evaluated
+      description: Which track would measure it, and what data or references support it.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: If this involves injection payloads, they are benign canary instructions only.
+          required: true
+        - label: I am willing to open a pull request for this.

@@ -1,0 +1,32 @@
+# Keep the build context small and free of secrets.
+.git
+.github
+.venv
+**/__pycache__
+**/*.py[cod]
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.hypothesis
+.coverage
+.coverage.*
+coverage.xml
+htmlcov
+.env
+.env.*
+!.env.example
+.vscode
+.idea
+
+# Not needed inside the API image
+tests
+site
+results
+docs
+deploy
+schemas
+data
+.cache
+*.parquet
+Dockerfile
+docker-compose.yml

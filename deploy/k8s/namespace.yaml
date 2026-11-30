@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sanad
+  labels:
+    # The API and Qdrant pods meet "restricted". The upstream vLLM image needs a writable root
+    # filesystem, so enforce "baseline" and warn/audit against "restricted".
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted

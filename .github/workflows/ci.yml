@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+
+jobs:
+  test:
+    name: Lint, types, tests (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: uv sync --extra serve --extra qdrant --extra faiss
+      - name: Ruff
+        run: |
+          uv run ruff check --output-format=github
+          uv run ruff format --check
+      - name: Mypy (strict)
+        run: uv run mypy
+      - name: Pytest with coverage gate
+        run: uv run pytest -q --cov --cov-report=term --cov-report=xml --cov-fail-under=90
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: coverage-xml
+          path: coverage.xml
+
+  benchmark-gate:
+    name: Benchmark regression gate (offline smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync
+      - name: Run smoke benchmark
+        run: uv run sanad run configs/smoke.yaml --only retrieval --only robustness --only ladder --output-dir /tmp/sanad
+      - name: Compare with committed baseline
+        run: uv run sanad gate --baseline results/baselines/smoke.json --current /tmp/sanad/smoke.json --tolerance 0.0
+
+  security:
+    name: Security scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync
+      - name: Bandit
+        run: uv run bandit -q -r src -ll
+      - name: pip-audit
+        run: |
+          uv export --no-dev --no-hashes --no-emit-project --extra serve --extra qdrant --extra faiss --extra data -o requirements-audit.txt
+          uv run pip-audit -r requirements-audit.txt --no-deps --disable-pip
+
+  manifests:
+    name: Validate Kubernetes and Compose manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          sudo mv kubeconform /usr/local/bin/
+      - name: Render and validate base manifests
+        run: kubectl kustomize deploy/k8s | kubeconform -strict -summary -ignore-missing-schemas
+      - name: Validate docker-compose
+        run: docker compose -f docker-compose.yml config --quiet
