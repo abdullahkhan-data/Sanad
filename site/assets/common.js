@@ -220,6 +220,7 @@
     retrieval: "arcd_retrieval",
     robustness: "arcd_retrieval",
     ladder: "arcd_ladder",
+    arabizi: "arabizi_gold",
     faithfulness: "arcd_llm",
     rag_eval: "arcd_llm",
     injection: "arcd_llm",

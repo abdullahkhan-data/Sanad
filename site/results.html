@@ -51,6 +51,7 @@
         <a class="btn btn-sm" href="#retrieval">Retrieval</a>
         <a class="btn btn-sm" href="#robustness">Robustness</a>
         <a class="btn btn-sm" href="#ladder">Improvement ladder</a>
+        <a class="btn btn-sm" href="#arabizi">Arabizi conversion</a>
         <a class="btn btn-sm" href="#faithfulness">Judge calibration</a>
         <a class="btn btn-sm" href="#rag-eval">RAG evaluation</a>
         <a class="btn btn-sm" href="#injection">Prompt injection</a>
@@ -76,9 +77,17 @@
     <section class="container block" id="ladder" aria-labelledby="h-ladder">
       <div class="section-head">
         <h2 id="h-ladder">Improvement ladder</h2>
-        <p>One technique per step, every step scored on the same clean questions and on a noisy mix of perturbed versions of them. Error bars are 95% intervals.</p>
+        <p>One technique per step, every step scored on the same clean questions, on a noisy mix of perturbed versions of them and on hand-written Arabizi versions of them. Error bars are 95% intervals.</p>
       </div>
       <div data-track="ladder"></div>
+    </section>
+
+    <section class="container block" id="arabizi" aria-labelledby="h-arabizi">
+      <div class="section-head">
+        <h2 id="h-arabizi">Arabizi conversion</h2>
+        <p>New in v0.2. Latin-script queries such as <span class="mono">wein el ma6ar?</span> are converted to Arabic before retrieval: rules attach the article and particles and list candidate spellings, and the vocabulary of the search index picks one (المطار, the airport, rather than المطر, rain). Scored on hand-written Arabizi → Arabic pairs that were not produced by Sanad's own transliterator.</p>
+      </div>
+      <div data-track="arabizi"></div>
     </section>
 
     <section class="container block" id="faithfulness" aria-labelledby="h-faith">

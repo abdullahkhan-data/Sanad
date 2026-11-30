@@ -9,6 +9,7 @@
     retrieval: "retrieval",
     robustness: "robustness",
     ladder: "improvement ladder",
+    arabizi: "Arabizi conversion",
     faithfulness: "judge calibration",
     rag_eval: "RAG evaluation",
     injection: "prompt injection",
@@ -174,21 +175,28 @@
     var barW = Math.min(36, group * 0.28);
     var y = function (v) { return m.top + ih - Math.max(0, Math.min(1, v)) * ih; };
     var root = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", style: "max-width:" + W + "px;min-width:" + Math.min(W, 560) + "px" });
-    root.appendChild(svg("title", { text: "Clean and noisy " + metric + " per ladder step; the table below lists every value." }));
+    root.appendChild(svg("title", { text: "Clean, noisy and independent Arabizi " + metric + " per ladder step; the table below lists every value." }));
     [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
       root.appendChild(svg("line", { x1: m.left, x2: W - m.right, y1: y(t), y2: y(t), class: t === 0 ? "baseline" : "gridline" }));
       root.appendChild(svg("text", { x: m.left - 8, y: y(t) + 4, "text-anchor": "end", text: t.toFixed(2) }));
     });
     var container;
-    var series = [
-      { key: "clean", color: "var(--series-1)", dx: -barW / 2 - 1 },
-      { key: "noisy", color: "var(--series-2)", dx: barW / 2 + 1 },
-    ];
+    var independent = ladder.n_independent_arabizi != null;
+    var series = independent
+      ? [
+          { key: "clean", color: "var(--series-1)", dx: -barW - 2 },
+          { key: "noisy", color: "var(--series-2)", dx: 0 },
+          { key: "independent_arabizi", color: "var(--series-3)", dx: barW + 2 },
+        ]
+      : [
+          { key: "clean", color: "var(--series-1)", dx: -barW / 2 - 1 },
+          { key: "noisy", color: "var(--series-2)", dx: barW / 2 + 1 },
+        ];
     var pending = [];
     rows.forEach(function (row, i) {
       var cx = m.left + group * i + group / 2;
       series.forEach(function (s) {
-        var e = row[s.key][metric];
+        var e = (row[s.key] || {})[metric];
         if (!e) return;
         var x = cx + s.dx - barW / 2;
         var top = y(e.value);
@@ -204,7 +212,7 @@
         root.appendChild(svg("line", { x1: bx, x2: bx, y1: y(e.low), y2: y(e.high), class: "errbar" }));
         root.appendChild(svg("line", { x1: bx - 4, x2: bx + 4, y1: y(e.low), y2: y(e.low), class: "errbar" }));
         root.appendChild(svg("line", { x1: bx - 4, x2: bx + 4, y1: y(e.high), y2: y(e.high), class: "errbar" }));
-        if (s.key === "noisy") {
+        if (s.key !== "clean") {
           root.appendChild(svg("text", { x: bx, y: Math.min(y(e.high), top) - 6, "text-anchor": "middle", class: "value-label", text: S.fmt(e.value) }));
         }
         var hit = svg("rect", { x: x - 2, y: m.top, width: barW + 4, height: ih, fill: "transparent" });
@@ -221,7 +229,10 @@
         "ul",
         { class: "legend" },
         el("li", null, el("span", { class: "swatch", style: "background:var(--series-1)" }), "clean questions"),
-        el("li", null, el("span", { class: "swatch", style: "background:var(--series-2)" }), "noisy questions (" + ladder.noisy_mix.join(", ") + ")")
+        el("li", null, el("span", { class: "swatch", style: "background:var(--series-2)" }), "noisy questions (" + ladder.noisy_mix.join(", ") + ")"),
+        independent
+          ? el("li", null, el("span", { class: "swatch", style: "background:var(--series-3)" }), "independent Arabizi (hand-written, " + ladder.n_independent_arabizi + " questions)")
+          : null
       ),
       root
     );
@@ -233,30 +244,52 @@
     var ladder = run.result.ladder;
     if (!ladder.rows.length) return [S.runMeta(run), el("p", { class: "muted", text: "The ladder has no steps." })];
     var metric = pickMetric(ladder.rows[0].clean);
+    var independent = ladder.n_independent_arabizi != null;
     var rows = ladder.rows.map(function (r) {
-      return el(
-        "tr",
-        null,
+      var cells = [
         th(r.step, "mono"),
         td(r.description),
         td(r.retriever, "mono"),
         S.estimateCell(r.clean[metric]),
         S.estimateCell(r.noisy[metric]),
         signedCell(r.delta_vs_previous["clean:" + metric]),
-        signedCell(r.delta_vs_previous["noisy:" + metric])
-      );
+        signedCell(r.delta_vs_previous["noisy:" + metric]),
+      ];
+      if (independent) {
+        cells.push(S.estimateCell((r.independent_arabizi || {})[metric]));
+        cells.push(signedCell(r.delta_vs_previous["independent_arabizi:" + metric]));
+      }
+      return el.apply(null, ["tr", null].concat(cells));
     });
-    return [
+    var head = ["step", "what changed", "retriever", "clean", "noisy", "Δ clean", "Δ noisy"];
+    var numeric = [false, false, false, true, true, true, true];
+    if (independent) {
+      head = head.concat(["independent Arabizi", "Δ independent"]);
+      numeric = numeric.concat([true, true]);
+    }
+    var out = [
       S.runMeta(run, [["questions per set", ladder.n_queries]]),
       ladderChart(ladder, metric),
       S.table(
         "Ladder steps, " + metric + "; Δ is the change in point estimate from the previous step",
-        ["step", "what changed", "retriever", "clean", "noisy", "Δ clean", "Δ noisy"],
+        head,
         rows,
-        { numeric: [false, false, false, true, true, true, true] }
+        { numeric: numeric }
       ),
       el("p", { class: "small muted", text: "Noisy set mix: " + ladder.noisy_mix.join(", ") + "." }),
     ];
+    if (independent) {
+      out.push(
+        el("p", {
+          class: "small muted",
+          text:
+            "Independent Arabizi: " + ladder.n_independent_arabizi + " hand-written Arabizi rewrites of the same questions. " +
+            "The noisy set's Arabizi share is produced by forward rules that the query normalizer inverts, so its gain is an upper bound; " +
+            "the independent set was written without those rules.",
+        })
+      );
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- faithfulness
@@ -468,12 +501,91 @@
     return out;
   }
 
+  // ---------------------------------------------------------------- arabizi
+
+  var ARABIZI_SYSTEMS = {
+    "v0.1": "v0.1 letter rules",
+    "v0.2-rules": "v0.2 rules, no vocabulary",
+    "v0.2-vocab": "v0.2 rules + corpus vocabulary",
+  };
+
+  function num(x) {
+    return td(x === undefined || x === null ? "–" : x.toFixed(3), "n");
+  }
+
+  function renderArabizi(run) {
+    var a = run.result.arabizi;
+    var systems = Object.keys(a.scores);
+    var rows = systems.map(function (name) {
+      var all = a.scores[name].all;
+      var test = a.scores[name].test;
+      return el(
+        "tr",
+        null,
+        th(ARABIZI_SYSTEMS[name] || name),
+        num(test.word_accuracy_normalized),
+        num(all.word_accuracy_normalized),
+        num(all.open_class_accuracy_normalized),
+        num(all.cer_normalized),
+        td(S.pct(all.detection_rate), "n")
+      );
+    });
+    var varieties = Object.keys(a.by_variety[systems[0]] || {});
+    var varietyRows = varieties.map(function (v) {
+      return el.apply(null, ["tr", null, th(v)].concat(systems.map(function (name) {
+        var s = a.by_variety[name][v];
+        return num(s ? s.word_accuracy_normalized : null);
+      })));
+    });
+    var meta = [["gold pairs", a.n_pairs]];
+    if (a.vocabulary_source) meta.push(["vocabulary", a.vocabulary_size + " word types from " + a.vocabulary_source]);
+    var examples = (a.examples || []).slice(0, 40).map(function (e) {
+      return el(
+        "tr",
+        null,
+        th(e.arabizi, "mono"),
+        td(e.gold),
+        td(e["v0.1"]),
+        td(e["v0.2-vocab"] || e["v0.2-rules"])
+      );
+    });
+    var details = el(
+      "details",
+      null,
+      el("summary", { text: "First 40 gold pairs with each system's output" }),
+      S.table("Gold pairs", ["Arabizi", "gold", "v0.1", "v0.2"], examples, { numeric: [false, false, false, false] })
+    );
+    return [
+      S.runMeta(run, meta),
+      S.table(
+        "Word accuracy and character error rate after Arabic normalization (higher accuracy, lower CER is better)",
+        ["system", "word acc. (test split)", "word acc. (all)", "open-class acc.", "CER", "detected as Arabizi"],
+        rows,
+        { numeric: [false, true, true, true, true, true] }
+      ),
+      S.table(
+        "Word accuracy by variety (all pairs)",
+        ["variety"].concat(systems.map(function (n) { return ARABIZI_SYSTEMS[n] || n; })),
+        varietyRows,
+        { numeric: [false].concat(systems.map(function () { return true; })) }
+      ),
+      el("p", {
+        class: "small muted",
+        text:
+          "Open-class accuracy leaves out pronouns, prepositions and question words, which the converter spells from a fixed lexicon. " +
+          "The corpus vocabulary comes from the same ARCD passages the ladder indexes; with an MSA corpus it can override correct colloquial spellings, which is why it does not help on the Levantine pairs.",
+      }),
+      details,
+    ];
+  }
+
   // ---------------------------------------------------------------- page
 
   var RENDER = {
     retrieval: renderRetrieval,
     robustness: renderRobustness,
     ladder: renderLadder,
+    arabizi: renderArabizi,
     faithfulness: renderFaithfulness,
     rag_eval: renderRagEval,
     injection: renderInjection,
