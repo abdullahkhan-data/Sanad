@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sanad import __version__
 from sanad.faithfulness.calibration import AgreementReport
 from sanad.stats import Estimate
+from sanad.tracks.arabizi import ArabiziResult
 
 __all__ = [
     "FaithfulnessResult",
@@ -78,14 +79,19 @@ class LadderRow(_Model):
     retriever: str
     clean: dict[str, Estimate]
     noisy: dict[str, Estimate]
+    independent_arabizi: dict[str, Estimate] | None = None
+    """Scores on hand-written Arabizi queries (only when the ladder config provides them)."""
     delta_vs_previous: dict[str, float] = Field(default_factory=dict)
-    """Change in clean/noisy point estimates vs the previous step, e.g. ``noisy:ndcg@10``."""
+    """Change in point estimates vs the previous step, e.g. ``noisy:ndcg@10`` or
+    ``independent_arabizi:ndcg@10``."""
 
 
 class LadderResult(_Model):
     n_queries: int
     noisy_mix: list[str]
     rows: list[LadderRow]
+    n_independent_arabizi: int | None = None
+    """Questions with a hand-written Arabizi rewrite (the independent condition)."""
 
 
 class FaithfulnessResult(_Model):
@@ -135,6 +141,7 @@ class RunResult(_Model):
     faithfulness: FaithfulnessResult | None = None
     rag_eval: RagEvalResult | None = None
     injection: InjectionResult | None = None
+    arabizi: ArabiziResult | None = None
 
     def headline(self) -> dict[str, float]:
         """Flat ``section/name/metric -> value`` map used by the regression gate."""
@@ -148,6 +155,13 @@ class RunResult(_Model):
             for row in self.ladder.rows:
                 out.update({f"ladder/{row.step}/clean/{m}": e.value for m, e in row.clean.items()})
                 out.update({f"ladder/{row.step}/noisy/{m}": e.value for m, e in row.noisy.items()})
+                for m, e in (row.independent_arabizi or {}).items():
+                    out[f"ladder/{row.step}/independent_arabizi/{m}"] = e.value
+        if self.arabizi:
+            for system, splits in self.arabizi.scores.items():
+                for split, s in splits.items():
+                    out[f"arabizi/{system}/{split}/word_accuracy"] = s.word_accuracy_normalized
+                    out[f"arabizi/{system}/{split}/cer"] = s.cer_normalized
         if self.faithfulness:
             for source, rep in self.faithfulness.by_source.items():
                 out[f"faithfulness/{source}/kappa"] = rep.kappa

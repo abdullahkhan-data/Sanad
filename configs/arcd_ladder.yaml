@@ -1,7 +1,12 @@
 # Improvement ladder on ARCD: one technique per step, every step on the same clean and noisy
 # query sets. Needs the [dense] extra for steps 3-6 (e5-small and a multilingual cross-encoder).
-# A seeded sample of 300 questions keeps the CPU-only run to well under an hour; the
+# A seeded sample of 300 questions keeps the CPU-only run to about an hour; the
 # cross-encoder (top 10, 256 tokens) dominates the cost.
+#
+# Step 6 is the v0.1 query normalization, kept so its numbers stay comparable with earlier
+# releases; step 7 swaps in the v0.2 Arabizi converter. The independent Arabizi set holds
+# hand-written Arabizi rewrites of the same 300 questions (see data/README.md): unlike the
+# `arabizi` perturbation it was not produced by forward rules that the normalizer inverts.
 name: arcd_ladder
 description: Step-by-step improvement of an Arabic retriever on clean and noisy ARCD queries.
 seed: 13
@@ -12,6 +17,7 @@ dataset:
 
 ladder:
   metrics: [recall@1, recall@5, mrr@10, ndcg@10]
+  independent_arabizi: data/arcd_arabizi_independent.jsonl
   noisy_perturbations:
     - {kind: arabizi}
     - {kind: dialect, dialect: gulf}
@@ -52,7 +58,16 @@ ladder:
           retrievers: [{kind: bm25}, {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}]
         reranker: {model_name: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, candidate_k: 10, max_length: 256}
     - name: 6-query-normalize
-      description: + Arabizi and dialect query normalization
+      description: + Arabizi (v0.1 letter rules) and dialect query normalization
+      pipeline:
+        chunker: {kind: none}
+        retriever:
+          kind: hybrid
+          retrievers: [{kind: bm25}, {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}]
+        reranker: {model_name: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, candidate_k: 10, max_length: 256}
+        query_processors: [{kind: arabizi_to_arabic, arabizi_version: "0.1"}, {kind: dialect_to_msa}]
+    - name: 7-arabizi-v0.2
+      description: + v0.2 Arabizi conversion (segmentation rules, index-vocabulary disambiguation)
       pipeline:
         chunker: {kind: none}
         retriever:

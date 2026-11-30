@@ -11,6 +11,7 @@ from sanad.config import RunConfig
 from sanad.data.loaders import load_dataset
 from sanad.llm.client import ChatClient, OpenAICompatibleClient
 from sanad.results import RunResult, collect_metadata
+from sanad.tracks.arabizi import run_arabizi
 from sanad.tracks.faithfulness import run_faithfulness
 from sanad.tracks.injection import run_injection
 from sanad.tracks.ladder import run_ladder
@@ -77,6 +78,8 @@ def run(
         )
     if config.ladder and section("ladder"):
         result.ladder = run_ladder(config.ladder, dataset, seed=seed, resamples=resamples)
+    if config.arabizi and section("arabizi"):
+        result.arabizi = run_arabizi(config.arabizi, dataset)
     if client is not None:
         result.metadata.models["llm"] = client.model
         if config.faithfulness and section("faithfulness"):

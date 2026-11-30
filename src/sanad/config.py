@@ -19,9 +19,11 @@ from sanad.pipeline.chunking import ChunkerConfig
 from sanad.pipeline.rag import PipelineConfig
 from sanad.retrieval.factory import BM25RetrieverConfig, RetrieverConfig
 from sanad.robustness.perturb import Perturbation
+from sanad.tracks.arabizi import ArabiziTrackConfig
 
 __all__ = [
     "DEFAULT_METRICS",
+    "ArabiziTrackConfig",
     "FaithfulnessTrackConfig",
     "InjectionTrackConfig",
     "LadderConfig",
@@ -65,6 +67,10 @@ class LadderConfig(_Section):
     noisy_perturbations: tuple[Perturbation, ...] = Field(min_length=1)
     """Each question gets one of these (seeded, round-robin) to form the noisy query set."""
     metrics: tuple[str, ...] = ("recall@5", "mrr@10", "ndcg@10")
+    independent_arabizi: Path | None = None
+    """JSONL of hand-written Arabizi rewrites (``id``, ``arabizi``) of the dataset's questions.
+    When set, every step is also scored on them: an Arabizi condition that, unlike the
+    ``arabizi`` perturbation, was not produced by the forward rules the normalizer inverts."""
 
 
 class FaithfulnessTrackConfig(_Section):
@@ -117,13 +123,22 @@ class RunConfig(_Section):
     faithfulness: FaithfulnessTrackConfig | None = None
     rag_eval: RagEvalTrackConfig | None = None
     injection: InjectionTrackConfig | None = None
+    arabizi: ArabiziTrackConfig | None = None
 
     @property
     def needs_llm(self) -> bool:
         return any((self.faithfulness, self.rag_eval, self.injection))
 
     def tracks(self) -> list[str]:
-        names = ("retrieval", "robustness", "ladder", "faithfulness", "rag_eval", "injection")
+        names = (
+            "retrieval",
+            "robustness",
+            "ladder",
+            "arabizi",
+            "faithfulness",
+            "rag_eval",
+            "injection",
+        )
         return [n for n in names if getattr(self, n) is not None]
 
 
