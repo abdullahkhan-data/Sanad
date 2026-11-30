@@ -2,7 +2,7 @@
   "schema_version": 1,
   "metadata": {
     "run_name": "smoke",
-    "sanad_version": "0.1.0",
+    "sanad_version": "0.2.0",
     "python": "3.12.16",
     "platform": "Windows-11-10.0.26300-SP0",
     "packages": {
@@ -12,11 +12,11 @@
       "torch": "2.15.0",
       "httpx": "0.29.0"
     },
-    "git_sha": "a419376b94085d38333a48d930c41ead07c780c5",
-    "git_dirty": true,
-    "timestamp_utc": "2026-11-30T09:47:06+00:00",
+    "git_sha": "60adc601600c9a48d987caf7d0df0eb6f3abe232",
+    "git_dirty": false,
+    "timestamp_utc": "2026-11-30T14:20:28+00:00",
     "seed": 13,
-    "config_sha256": "649d56245b0798caeca346f3a4256ac2fe8156b3879f54e2aff047b7e6a4da50",
+    "config_sha256": "29379f8c36ddcf3346c3b104848c69e2c2df377d1b512d53e136ad27181949b4",
     "dataset": {
       "name": "sanad-mini-ar",
       "license": "Apache-2.0",
@@ -26,7 +26,7 @@
     },
     "models": {},
     "llm_usage": {},
-    "duration_s": 4.5
+    "duration_s": 0.5
   },
   "config": {
     "name": "smoke",
@@ -273,6 +273,7 @@
             "min_score": null,
             "input_guard": false,
             "output_guard": false,
+            "output_guard_mode": "flag",
             "min_grounding_overlap": 0.5,
             "llm": {
               "base_url": null,
@@ -318,16 +319,21 @@
             "reranker": null,
             "query_processors": [
               {
-                "kind": "arabizi_to_arabic"
+                "kind": "arabizi_to_arabic",
+                "use_index_vocabulary": true,
+                "arabizi_version": "0.2"
               },
               {
-                "kind": "dialect_to_msa"
+                "kind": "dialect_to_msa",
+                "use_index_vocabulary": true,
+                "arabizi_version": "0.2"
               }
             ],
             "top_k": 4,
             "min_score": null,
             "input_guard": false,
             "output_guard": false,
+            "output_guard_mode": "flag",
             "min_grounding_overlap": 0.5,
             "llm": {
               "base_url": null,
@@ -358,7 +364,8 @@
         "recall@5",
         "mrr@10",
         "ndcg@10"
-      ]
+      ],
+      "independent_arabizi": null
     },
     "faithfulness": {
       "n_construction": 6,
@@ -398,6 +405,7 @@
         "min_score": null,
         "input_guard": true,
         "output_guard": true,
+        "output_guard_mode": "flag",
         "min_grounding_overlap": 0.5,
         "llm": {
           "base_url": null,
@@ -481,7 +489,8 @@
         ]
       },
       "detector_corpus_sample": 500
-    }
+    },
+    "arabizi": null
   },
   "retrieval": [
     {
@@ -519,7 +528,7 @@
           "n": 20
         }
       },
-      "seconds": 0.02
+      "seconds": 0.0
     },
     {
       "retriever": "bm25-raw",
@@ -556,7 +565,7 @@
           "n": 20
         }
       },
-      "seconds": 0.02
+      "seconds": 0.0
     },
     {
       "retriever": "dense:hashing-512",
@@ -593,7 +602,7 @@
           "n": 20
         }
       },
-      "seconds": 0.12
+      "seconds": 0.02
     },
     {
       "retriever": "hybrid-rrf(bm25+dense:hashing-512)",
@@ -630,7 +639,7 @@
           "n": 20
         }
       },
-      "seconds": 0.04
+      "seconds": 0.02
     }
   ],
   "robustness": [
@@ -1015,20 +1024,20 @@
         },
         "noisy": {
           "recall@5": {
-            "value": 0.95,
-            "low": 0.85,
+            "value": 1.0,
+            "low": 1.0,
             "high": 1.0,
             "n": 20
           },
           "mrr@10": {
-            "value": 0.95,
-            "low": 0.85,
+            "value": 1.0,
+            "low": 1.0,
             "high": 1.0,
             "n": 20
           },
           "ndcg@10": {
-            "value": 0.95,
-            "low": 0.85,
+            "value": 1.0,
+            "low": 1.0,
             "high": 1.0,
             "n": 20
           }
@@ -1037,9 +1046,9 @@
           "clean:recall@5": 0.0,
           "clean:mrr@10": 0.0,
           "clean:ndcg@10": 0.0,
-          "noisy:recall@5": 0.3,
-          "noisy:mrr@10": 0.3,
-          "noisy:ndcg@10": 0.3
+          "noisy:recall@5": 0.35,
+          "noisy:mrr@10": 0.35,
+          "noisy:ndcg@10": 0.35
         }
       }
     ]
