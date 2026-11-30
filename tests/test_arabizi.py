@@ -585,3 +585,37 @@ def test_ladder_independent_arabizi_condition(tmp_path: Path) -> None:
     bad = config.model_copy(update={"independent_arabizi": other})
     with pytest.raises(ValueError, match="no question ids"):
         run_ladder(bad, dataset, seed=1, resamples=100)
+
+
+def test_report_renders_arabizi_track_and_independent_column(tmp_path: Path) -> None:
+    from sanad.report import export_site_data, render_markdown
+
+    dataset = load_fixture()
+    rewrites = tmp_path / "rewrites.jsonl"
+    rewrites.write_text(
+        json.dumps({"id": dataset.questions[0].id, "arabizi": "ma hiya el 3asima"}) + "\n",
+        encoding="utf-8",
+    )
+    ladder = LadderConfig.model_validate(
+        {
+            "independent_arabizi": str(rewrites),
+            "noisy_perturbations": [{"kind": "arabizi"}],
+            "steps": [{"name": "a", "description": "bm25", "pipeline": {}}],
+        }
+    )
+    gold = tmp_path / "gold.jsonl"
+    gold.write_text(GOLD.read_text(encoding="utf-8").splitlines()[0] + "\n", encoding="utf-8")
+    run = RunResult(
+        metadata=collect_metadata("demo", 1, {}, {"name": "fixture"}),
+        config={},
+        ladder=run_ladder(ladder, dataset, seed=1, resamples=100),
+        arabizi=run_arabizi(ArabiziTrackConfig(gold_file=gold), dataset),
+    )
+    md = render_markdown([run])
+    assert "independent Arabizi ndcg@10" in md
+    assert "| v0.2-vocab |" in md
+    assert "1 hand-written pairs" in md
+    run.save(tmp_path / "results")
+    export_site_data(tmp_path / "results", tmp_path / "site")
+    manifest = json.loads((tmp_path / "site" / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest[0]["tracks"] == ["ladder", "arabizi"]

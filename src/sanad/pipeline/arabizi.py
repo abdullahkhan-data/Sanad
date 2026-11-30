@@ -548,9 +548,10 @@ class ArabiziConverter:
                     word, attach = clitic
                     if word:
                         out.append(pending_lead + lead + pending + word)
-                        pending, pending_lead, lead = "", "", ""
+                        pending, pending_lead = "", ""
+                    else:
+                        pending_lead += lead
                     pending += attach
-                    pending_lead += lead
                     continue
             text = pending + LEXICON[piece] if piece in LEXICON else self.word(piece, pending)
             out.append(pending_lead + lead + text + tail)

@@ -16,7 +16,15 @@ from sanad.robustness.arabizi import ARABIZI_MAP
 from sanad.robustness.dialect import DIALECT_LEXICON, DIALECTS, SENTENCE_INITIAL
 from sanad.stats import Estimate
 
-TRACKS = ("retrieval", "robustness", "ladder", "faithfulness", "rag_eval", "injection")
+TRACKS = (
+    "retrieval",
+    "robustness",
+    "ladder",
+    "arabizi",
+    "faithfulness",
+    "rag_eval",
+    "injection",
+)
 
 __all__ = ["export_site_data", "load_results", "render_markdown"]
 
@@ -90,20 +98,73 @@ def _run_markdown(r: RunResult) -> list[str]:
         metric = (
             "ndcg@10" if "ndcg@10" in r.ladder.rows[0].clean else next(iter(r.ladder.rows[0].clean))
         )
+        header = [
+            "step",
+            "what changed",
+            f"clean {metric}",
+            f"noisy {metric}",
+            "Δ noisy vs previous",
+        ]
+        independent = r.ladder.n_independent_arabizi is not None
+        if independent:
+            header += [f"independent Arabizi {metric}", "Δ independent vs previous"]
+        rows = []
+        for row in r.ladder.rows:
+            cells = [
+                row.step,
+                row.description,
+                _fmt(row.clean[metric]),
+                _fmt(row.noisy[metric]),
+                _signed(row.delta_vs_previous.get(f"noisy:{metric}")),
+            ]
+            if independent:
+                cells += [
+                    _fmt((row.independent_arabizi or {}).get(metric)),
+                    _signed(row.delta_vs_previous.get(f"independent_arabizi:{metric}")),
+                ]
+            rows.append(cells)
+        out += _table(header, rows)
+        out += ["", f"Noisy set mix: {', '.join(r.ladder.noisy_mix)}."]
+        if independent:
+            out.append(
+                f"Independent Arabizi: {r.ladder.n_independent_arabizi} hand-written Arabizi "
+                "rewrites of the same questions (not produced by the forward transliterator)."
+            )
+        out.append("")
+    if r.arabizi:
+        a = r.arabizi
         out += _table(
-            ["step", "what changed", f"clean {metric}", f"noisy {metric}", "Δ noisy vs previous"],
+            [
+                "system",
+                "word acc. (test)",
+                "word acc. (all)",
+                "open-class acc. (all)",
+                "CER (all)",
+                "detected",
+            ],
             (
                 [
-                    row.step,
-                    row.description,
-                    _fmt(row.clean[metric]),
-                    _fmt(row.noisy[metric]),
-                    _signed(row.delta_vs_previous.get(f"noisy:{metric}")),
+                    name,
+                    f"{sc['test'].word_accuracy_normalized:.3f}",
+                    f"{sc['all'].word_accuracy_normalized:.3f}",
+                    f"{sc['all'].open_class_accuracy_normalized:.3f}",
+                    f"{sc['all'].cer_normalized:.3f}",
+                    f"{sc['all'].detection_rate:.0%}",
                 ]
-                for row in r.ladder.rows
+                for name, sc in a.scores.items()
             ),
         )
-        out += ["", f"Noisy set mix: {', '.join(r.ladder.noisy_mix)}.", ""]
+        vocab = (
+            f" Vocabulary: {a.vocabulary_size} word types from `{a.vocabulary_source}`."
+            if a.vocabulary_source
+            else ""
+        )
+        out += [
+            "",
+            f"{a.n_pairs} hand-written pairs from `{a.gold_file}`; accuracy and CER after Arabic "
+            f"normalization.{vocab}",
+            "",
+        ]
     if r.faithfulness:
         f = r.faithfulness
         out += _table(
