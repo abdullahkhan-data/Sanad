@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import platform
-import subprocess  # nosec B404 - fixed git command, no user input
+import subprocess  # nosec B404
 import sys
 from datetime import UTC, datetime
 from importlib import metadata
@@ -171,7 +171,7 @@ def load_result(path: str | Path) -> RunResult:
 
 def _git(*args: str) -> str | None:
     try:
-        out = subprocess.run(  # nosec B603 B607 - fixed arguments
+        out = subprocess.run(  # nosec B603 B607
             ["git", *args], capture_output=True, text=True, timeout=5, check=True
         )
     except (OSError, subprocess.SubprocessError):

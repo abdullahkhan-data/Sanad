@@ -150,7 +150,7 @@ class PgVectorStore:  # pragma: no cover - requires a PostgreSQL server; unteste
         if self._dim is None:
             self._dim = int(vectors.shape[1])
             self._conn.execute(
-                f"CREATE TABLE IF NOT EXISTS {self.table} "  # nosec B608 - identifier validated
+                f"CREATE TABLE IF NOT EXISTS {self.table} "  # nosec B608
                 f"(ord BIGSERIAL, id TEXT PRIMARY KEY, embedding vector({self._dim}))"
             )
         with self._conn.cursor() as cur:

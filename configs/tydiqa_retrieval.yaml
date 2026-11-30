@@ -5,7 +5,7 @@ seed: 13
 dataset:
   name: tydiqa-goldp-ar
   split: validation
-  corpus_splits: [validation]   # validation passages only (921 questions, ~1k passages)
+  corpus_splits: [validation]   # passages from the validation split only
 retrieval:
   retrievers:
     - {kind: bm25, name: bm25-raw, analyzer: {normalization: {unicode_nfkc: false, strip_diacritics: false, strip_tatweel: false, unify_alef: false, alef_maqsura_to_yaa: false, taa_marbuta_to_haa: false, digits_to_ascii: false, lowercase_latin: false}, strip_definite_article: false}}

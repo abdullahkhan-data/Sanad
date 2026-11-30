@@ -39,6 +39,8 @@ class HubDatasetInfo(BaseModel):
     """Split name to parquet file paths inside the dataset repo."""
     license: str
     url: str
+    revision: str
+    """Dataset repo commit, pinned so every run reads identical data."""
     id_prefix: str = ""
     """Only keep rows whose id starts with this prefix (TyDi mixes languages in one file)."""
 
@@ -52,6 +54,7 @@ HUB_DATASETS: dict[str, HubDatasetInfo] = {
         },
         license="MIT",
         url="https://huggingface.co/datasets/hsseinmz/arcd",
+        revision="cc6906b6eda547e4ffc63b8d88ccca7e0515187a",
     ),
     "tydiqa-goldp-ar": HubDatasetInfo(
         repo_id="google-research-datasets/tydiqa",
@@ -61,6 +64,7 @@ HUB_DATASETS: dict[str, HubDatasetInfo] = {
         },
         license="Apache-2.0",
         url="https://huggingface.co/datasets/google-research-datasets/tydiqa",
+        revision="da78f23f9119363459acbaf46bf89426ff26c259",
         id_prefix="arabic",
     ),
 }

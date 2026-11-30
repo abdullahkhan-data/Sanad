@@ -17,6 +17,7 @@ from sanad.faithfulness import (
     load_labels,
     parse_judgement,
 )
+from sanad.faithfulness.relevance import AnswerRelevanceJudge, parse_relevance
 from sanad.llm import ChatMessage, LLMError
 from tests.conftest import FakeChatClient
 
@@ -154,3 +155,33 @@ def test_token_f1_arabic() -> None:
     assert token_f1("الرياضُ", ["مدينة جدة", "الرياض"]) == 1.0  # best reference, normalized
     assert token_f1("", ["الرياض"]) == 0.0
     assert token_f1("الرياض", []) == 0.0
+
+
+# --------------------------------------------------------------------------- answer relevance
+
+
+@pytest.mark.parametrize(
+    ("reply", "score"),
+    [
+        ('{"relevance": "yes"}', 1.0),
+        ('Sure: {"relevance": "Partial"}', 0.5),
+        ('{"relevance": "لا"}', 0.0),
+        ("no", 0.0),
+        ("[1, 2]", None),
+        ("maybe", None),
+    ],
+)
+def test_parse_relevance(reply: str, score: float | None) -> None:
+    assert parse_relevance(reply) == score
+
+
+def test_relevance_judge_handles_errors() -> None:
+    assert (
+        AnswerRelevanceJudge(FakeChatClient(lambda m, j: '{"relevance": "yes"}')).score("q", "a")
+        == 1.0
+    )
+
+    def down(messages: Sequence[ChatMessage], json_mode: bool) -> str:
+        raise LLMError("x")
+
+    assert AnswerRelevanceJudge(FakeChatClient(down)).score("q", "a") is None
