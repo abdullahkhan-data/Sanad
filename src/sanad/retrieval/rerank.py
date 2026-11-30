@@ -29,16 +29,19 @@ class CrossEncoderReranker:  # pragma: no cover - needs the [dense] extra and mo
             raise ImportError("Reranking needs: pip install 'sanad[dense]'") from exc
         self.model_name = model_name
         self._model: Any = CrossEncoder(model_name, device=device, max_length=max_length)
+        self._cache: dict[tuple[str, str], float] = {}
 
     @property
     def name(self) -> str:
         return self.model_name.rsplit("/", 1)[-1]
 
     def score(self, query: str, texts: Sequence[str]) -> list[float]:
-        if not texts:
-            return []
-        scores = self._model.predict([(query, t) for t in texts], show_progress_bar=False)
-        return [float(s) for s in scores]
+        """Score pairs, reusing cached scores so repeated (query, passage) pairs cost nothing."""
+        missing = list(dict.fromkeys(t for t in texts if (query, t) not in self._cache))
+        if missing:
+            scores = self._model.predict([(query, t) for t in missing], show_progress_bar=False)
+            self._cache.update({(query, t): float(s) for t, s in zip(missing, scores, strict=True)})
+        return [self._cache[(query, t)] for t in texts]
 
 
 class RerankingRetriever:

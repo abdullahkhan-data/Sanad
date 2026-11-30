@@ -61,6 +61,8 @@ class RerankerConfig(BaseModel):
     model_name: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
     candidate_k: int = Field(default=20, gt=0)
     device: str = "cpu"
+    max_length: int = Field(default=512, gt=0)
+    """Token limit per (query, passage) pair; lower is faster on CPU."""
 
 
 class HybridRetrieverConfig(_Base):
@@ -84,8 +86,10 @@ def _cached_embedder(config: EmbedderConfig) -> Embedder:
 
 
 @lru_cache(maxsize=2)
-def _cached_reranker(model_name: str, device: str) -> Reranker:  # pragma: no cover - needs model
-    return CrossEncoderReranker(model_name, device=device)
+def _cached_reranker(
+    model_name: str, device: str, max_length: int
+) -> Reranker:  # pragma: no cover - needs model
+    return CrossEncoderReranker(model_name, device=device, max_length=max_length)
 
 
 def build_retriever(
@@ -115,6 +119,6 @@ def build_retriever(
         return retriever
     return RerankingRetriever(  # pragma: no cover - needs model weights
         retriever,
-        _cached_reranker(reranker.model_name, reranker.device),
+        _cached_reranker(reranker.model_name, reranker.device, reranker.max_length),
         candidate_k=reranker.candidate_k,
     )

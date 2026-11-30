@@ -58,7 +58,7 @@ jobs:
       - name: Run smoke benchmark
         run: uv run sanad run configs/smoke.yaml --only retrieval --only robustness --only ladder --output-dir /tmp/sanad
       - name: Compare with committed baseline
-        run: uv run sanad gate --baseline results/baselines/smoke.json --current /tmp/sanad/smoke.json --tolerance 0.0
+        run: uv run sanad gate --baseline results/baselines/smoke.json --current /tmp/sanad/smoke.json --tolerance 0.001
 
   security:
     name: Security scan

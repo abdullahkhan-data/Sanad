@@ -1,11 +1,14 @@
 # Improvement ladder on ARCD: one technique per step, every step on the same clean and noisy
 # query sets. Needs the [dense] extra for steps 3-6 (e5-small and a multilingual cross-encoder).
+# A seeded sample of 300 questions keeps the CPU-only run to well under an hour; the
+# cross-encoder (top 10, 256 tokens) dominates the cost.
 name: arcd_ladder
 description: Step-by-step improvement of an Arabic retriever on clean and noisy ARCD queries.
 seed: 13
 dataset:
   name: arcd
   split: validation
+  max_questions: 300
 
 ladder:
   metrics: [recall@1, recall@5, mrr@10, ndcg@10]
@@ -41,13 +44,13 @@ ladder:
           kind: hybrid
           retrievers: [{kind: bm25}, {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}]
     - name: 5-rerank
-      description: + cross-encoder reranking of the top 20
+      description: + cross-encoder reranking of the top 10
       pipeline:
         chunker: {kind: none}
         retriever:
           kind: hybrid
           retrievers: [{kind: bm25}, {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}]
-        reranker: {model_name: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, candidate_k: 20}
+        reranker: {model_name: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, candidate_k: 10, max_length: 256}
     - name: 6-query-normalize
       description: + Arabizi and dialect query normalization
       pipeline:
@@ -55,5 +58,5 @@ ladder:
         retriever:
           kind: hybrid
           retrievers: [{kind: bm25}, {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}]
-        reranker: {model_name: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, candidate_k: 20}
+        reranker: {model_name: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, candidate_k: 10, max_length: 256}
         query_processors: [{kind: arabizi_to_arabic}, {kind: dialect_to_msa}]
