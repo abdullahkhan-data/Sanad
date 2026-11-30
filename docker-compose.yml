@@ -32,6 +32,9 @@ services:
       SANAD_LLM_MODEL: ${SANAD_LLM_MODEL:-qwen2.5:1.5b}
       # Only needed when the endpoint requires a key; never hard-code it here.
       SANAD_LLM_API_KEY: ${SANAD_LLM_API_KEY:-}
+      # Optional: comma-separated keys clients must send (Authorization: Bearer <key>).
+      SANAD_API_KEYS: ${SANAD_API_KEYS:-}
+      SANAD_RATE_LIMIT_PER_MINUTE: ${SANAD_RATE_LIMIT_PER_MINUTE:-0}
       SANAD_PIPELINE_CONFIG: /app/configs/pipeline.yaml
       SANAD_CORPUS: fixture:mini_ar
       SANAD_LOG_JSON: "1"
@@ -63,7 +66,7 @@ services:
 
   qdrant:
     <<: *hardening
-    image: qdrant/qdrant:v1.12.4
+    image: qdrant/qdrant:v1.20.2
     environment:
       # For anything beyond a single-host test, set a key here and give the API the same value
       # in SANAD_QDRANT_API_KEY (both read from your shell or an untracked .env file):
@@ -80,7 +83,7 @@ services:
 
   ollama:
     <<: *hardening
-    image: ollama/ollama:0.5.4
+    image: ollama/ollama:0.40.19
     volumes:
       - ollama-models:/root/.ollama
     healthcheck:
@@ -101,7 +104,7 @@ services:
   # One-shot model pull. Needs registry access; in air-gapped sites pre-load the
   # ollama-models volume instead (see docs/deployment.md) and skip this service.
   ollama-pull:
-    image: ollama/ollama:0.5.4
+    image: ollama/ollama:0.40.19
     environment:
       OLLAMA_HOST: http://ollama:11434
     command: ["pull", "${SANAD_LLM_MODEL:-qwen2.5:1.5b}"]
@@ -115,7 +118,7 @@ services:
   vllm:
     <<: *hardening
     profiles: ["vllm"]
-    image: vllm/vllm-openai:v0.6.4.post1
+    image: vllm/vllm-openai:v0.34.0
     command:
       - --model
       - Qwen/Qwen2.5-1.5B-Instruct

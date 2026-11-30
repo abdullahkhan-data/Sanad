@@ -21,8 +21,20 @@ All service configuration is through environment variables (`service/app.py`,
 | `SANAD_LLM_API_KEY` | unset | Bearer token for the endpoint; name configurable via `llm.api_key_env` |
 | `SANAD_LOG_JSON` | `1` | `1` for one JSON object per log line; any other value leaves logging unconfigured |
 | `SANAD_LOG_LEVEL` | `INFO` | Root log level (applies when `SANAD_LOG_JSON=1`) |
+| `SANAD_API_KEYS` | unset (no authentication) | Comma-separated keys; when set, `POST /query` needs `Authorization: Bearer <key>` or `X-API-Key: <key>` (constant-time comparison) |
+| `SANAD_RATE_LIMIT_PER_MINUTE` | `0` (off) | Token-bucket limit on `POST /query` per API key, or per client address without keys; in memory, per replica |
 | `SANAD_QDRANT_API_KEY` | unset | Qdrant API key; name configurable via `store.api_key_env` |
 | `SANAD_PG_DSN` | unset | PostgreSQL DSN for the untested pgvector store; name configurable via `store.dsn_env` |
+
+`/healthz`, `/readyz` and `/metrics` are never behind the API key, so probes and scrapers keep
+working; restrict `/metrics` with the NetworkPolicy. Authentication and rate limiting are off by
+default for local development; turn both on for any shared deployment. The built-in limiter is
+per replica and, behind an ingress, sees the ingress address for every caller unless API keys are
+used, so keep a gateway-level limit as well.
+
+The pipeline YAML sets `output_guard_mode`: `flag` (default) returns the answer and reports
+citation or grounding problems in `guard`; `block` replaces such an answer with the fixed
+refusal and sets `guard.blocked`. The Kubernetes ConfigMap uses `block`.
 
 Secrets are read only from the environment. Never put them in pipeline YAML, images or
 manifests. The service does not log question text.
@@ -158,8 +170,9 @@ These are starting points to adjust after load testing, not measured figures.
 
 ## Security hardening checklist
 
-- [ ] Put an authenticating gateway or ingress with TLS and rate limiting in front of the API;
-      the app has no authentication.
+- [ ] Set `SANAD_API_KEYS` (the `sanad-api-keys` Secret) and `SANAD_RATE_LIMIT_PER_MINUTE`, and
+      still terminate TLS and rate-limit at the gateway or ingress.
+- [ ] Use `output_guard_mode: block` where an unsupported answer is worse than a refusal.
 - [ ] Restrict `/metrics` to your monitoring network.
 - [ ] Pin all images by digest and mirror them; rebuild regularly for base-image patches.
 - [ ] Keep the API egress NetworkPolicy limited to the LLM, Qdrant and DNS.

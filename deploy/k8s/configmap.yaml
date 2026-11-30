@@ -20,6 +20,8 @@ data:
     top_k: 4
     input_guard: true
     output_guard: true
+    # "flag" returns the answer with guard findings; "block" refuses ungrounded answers.
+    output_guard_mode: block
     min_grounding_overlap: 0.5
     llm: {temperature: 0.0, max_tokens: 256}
 ---
@@ -35,3 +37,6 @@ data:
   SANAD_LLM_MODEL: qwen2.5-1.5b-instruct
   SANAD_LOG_JSON: "1"
   SANAD_LOG_LEVEL: INFO
+  # Per-replica limit on POST /query, per API key (with SANAD_API_KEYS) or else per client
+  # address; behind the ingress/route that address is shared, so also rate-limit there.
+  SANAD_RATE_LIMIT_PER_MINUTE: "60"

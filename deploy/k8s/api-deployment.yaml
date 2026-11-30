@@ -52,6 +52,15 @@ spec:
                   name: sanad-llm-credentials
                   key: api-key
                   optional: true
+            # API keys clients must present on POST /query (comma-separated). Without this
+            # Secret the API is unauthenticated, so create it for any shared deployment:
+            #   kubectl -n sanad create secret generic sanad-api-keys --from-literal=keys=<k1>,<k2>
+            - name: SANAD_API_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: sanad-api-keys
+                  key: keys
+                  optional: true
             - name: SANAD_QDRANT_API_KEY
               valueFrom:
                 secretKeyRef:
