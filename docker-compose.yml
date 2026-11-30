@@ -24,7 +24,7 @@ services:
     <<: *hardening
     build:
       context: .
-    image: sanad:0.1.0
+    image: sanad:0.2.0
     ports:
       - "127.0.0.1:8000:8000"
     environment:

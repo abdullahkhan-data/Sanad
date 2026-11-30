@@ -50,7 +50,7 @@ serve: ## Run the HTTP API locally (needs an OpenAI-compatible endpoint)
 	$(UV) run sanad serve
 
 docker: ## Build the API image
-	docker build -t sanad:0.1.0 .
+	docker build -t sanad:0.2.0 .
 
 clean: ## Remove caches and scratch results
 	rm -rf .mypy_cache .ruff_cache .pytest_cache .coverage htmlcov results/scratch

@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 #
 # Sanad HTTP API image.
-#   docker build -t sanad:0.1.0 .
-#   docker run --rm -p 127.0.0.1:8000:8000 -e SANAD_LLM_MODEL=qwen2.5:1.5b sanad:0.1.0
+#   docker build -t sanad:0.2.0 .
+#   docker run --rm -p 127.0.0.1:8000:8000 -e SANAD_LLM_MODEL=qwen2.5:1.5b sanad:0.2.0
 #
 # Installs the [serve] and [qdrant] extras only. For dense or hybrid retrieval add the [dense]
 # extra (pulls PyTorch and sentence-transformers, a much larger image), for example by building

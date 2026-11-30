@@ -242,7 +242,7 @@ def test_cli_run_report_gate(tmp_path: Path) -> None:
 
 
 def test_cli_small_commands(tmp_path: Path) -> None:
-    assert "sanad 0.1.0" in runner.invoke(app, ["--version"]).output
+    assert "sanad 0.2.0" in runner.invoke(app, ["--version"]).output
     assert runner.invoke(app, ["normalize", "أَحمد"]).output.strip() == "احمد"
     out = runner.invoke(
         app, ["perturb", "أين يقع المتحف", "--kind", "dialect", "--dialect", "egyptian"]

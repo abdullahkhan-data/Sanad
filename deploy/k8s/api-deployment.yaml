@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: <your-registry>/sanad:0.1.0
+          image: <your-registry>/sanad:0.2.0
           imagePullPolicy: IfNotPresent
           args: ["sanad", "serve", "--host", "0.0.0.0", "--port", "8000"]
           ports:

@@ -1,6 +1,6 @@
 [project]
 name = "sanad"
-version = "0.1.0"
+version = "0.2.0"
 description = "Arabic RAG trust benchmark: retrieval, dialect robustness, faithfulness and prompt-injection resistance."
 readme = "README.md"
 license = "Apache-2.0"
