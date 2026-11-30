@@ -12,18 +12,19 @@ from functools import cached_property
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from sanad.normalize import ArabicNormalizer, NormalizationConfig
+from sanad.normalize import DIACRITICS, TATWEEL, ArabicNormalizer, NormalizationConfig
 
-__all__ = ["DEFINITE_ARTICLE_PREFIXES", "Analyzer", "AnalyzerConfig", "tokenize"]
+__all__ = ["DEFINITE_ARTICLE_PREFIXES", "STOPWORDS", "Analyzer", "AnalyzerConfig", "tokenize"]
 
-_TOKEN_RE = re.compile(r"(?:[^\W_]|[ؐ-ًؚ-ٰٟۖ-ۭـ])+")
+_MARKS = "".join(sorted(DIACRITICS | {TATWEEL}))
+_TOKEN_RE = re.compile(rf"(?:[^\W_]|[{re.escape(_MARKS)}])+")
 
 #: Definite-article prefixes, longest first so "وال" wins over "ال".
 DEFINITE_ARTICLE_PREFIXES: tuple[str, ...] = ("وال", "بال", "كال", "فال", "لل", "ال")
 _MIN_STEM_LENGTH = 2
 
 #: A small list of high-frequency Arabic function words (MSA plus common question words).
-_STOPWORDS: tuple[str, ...] = (
+STOPWORDS: tuple[str, ...] = (
     "في", "من", "على", "إلى", "عن", "مع", "هو", "هي", "هم", "هذا", "هذه", "ذلك", "تلك",
     "التي", "الذي", "الذين", "ما", "ماذا", "متى", "أين", "كيف", "لماذا", "هل", "كم", "و",
     "أو", "ثم", "قد", "كان", "كانت", "لم", "لن", "إن", "أن", "لا", "بين", "عند", "كل",
@@ -58,7 +59,7 @@ class Analyzer:
         """Stopwords passed through the same normalization and stemming as the text."""
         if not self.config.remove_stopwords:
             return frozenset()
-        return frozenset(self._stem(self.normalizer(w)) for w in _STOPWORDS)
+        return frozenset(self._stem(self.normalizer(w)) for w in STOPWORDS)
 
     def _stem(self, token: str) -> str:
         if not self.config.strip_definite_article:

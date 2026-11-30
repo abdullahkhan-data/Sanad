@@ -87,7 +87,10 @@ def wilson_interval(successes: int, n: int, *, z: float = 1.959964) -> Estimate:
     denom = 1 + z**2 / n
     centre = (p + z**2 / (2 * n)) / denom
     half = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / denom
-    return Estimate(value=p, low=max(0.0, centre - half), high=min(1.0, centre + half), n=n)
+    # Clamp so floating-point error can never put the interval on the wrong side of p.
+    low = min(p, max(0.0, centre - half))
+    high = max(p, min(1.0, centre + half))
+    return Estimate(value=p, low=low, high=high, n=n)
 
 
 def cohen_kappa(rater_a: Sequence[Hashable], rater_b: Sequence[Hashable]) -> float:

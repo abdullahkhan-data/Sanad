@@ -1,0 +1,18 @@
+# Reference pipeline used by `sanad ask` and the HTTP service (SANAD_PIPELINE_CONFIG).
+# BM25 + Arabizi/dialect query normalization + guardrails; switch `retriever` to the hybrid
+# block below after installing the [dense] extra.
+chunker: {kind: sentence, max_chars: 800, overlap: 1}
+retriever: {kind: bm25}
+# retriever:
+#   kind: hybrid
+#   fusion: rrf
+#   retrievers:
+#     - {kind: bm25}
+#     - {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small},
+#        store: {kind: qdrant, url: "http://qdrant:6333"}}
+query_processors: [{kind: arabizi_to_arabic}, {kind: dialect_to_msa}]
+top_k: 4
+input_guard: true
+output_guard: true
+min_grounding_overlap: 0.5
+llm: {temperature: 0.0, max_tokens: 256}

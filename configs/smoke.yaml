@@ -1,0 +1,55 @@
+# Fast, offline smoke run on the bundled fixture: no downloads, no model weights.
+# LLM tracks are included; run with `--only retrieval --only robustness --only ladder`
+# if no OpenAI-compatible endpoint is available.
+name: smoke
+description: Offline smoke test on the bundled 18-passage MSA fixture.
+seed: 13
+dataset:
+  name: fixture:mini_ar
+bootstrap_resamples: 200
+
+retrieval:
+  retrievers:
+    - kind: bm25
+    - {kind: bm25, name: bm25-raw, analyzer: {normalization: {unicode_nfkc: false, strip_diacritics: false, strip_tatweel: false, unify_alef: false, alef_maqsura_to_yaa: false, taa_marbuta_to_haa: false, digits_to_ascii: false, lowercase_latin: false}, strip_definite_article: false}}
+    - {kind: dense, embedder: {kind: hashing, dim: 512}}
+    - kind: hybrid
+      retrievers: [{kind: bm25}, {kind: dense, embedder: {kind: hashing}}]
+
+robustness:
+  retrievers: [{kind: bm25}]
+  perturbations:
+    - {kind: arabizi}
+    - {kind: diacritics, rate: 0.4}
+    - {kind: orthographic}
+    - {kind: keyboard_typo}
+    - {kind: dialect, dialect: gulf}
+
+ladder:
+  noisy_perturbations: [{kind: arabizi}, {kind: dialect, dialect: egyptian}, {kind: keyboard_typo}]
+  steps:
+    - name: bm25
+      description: BM25, default analyzer
+      pipeline: {retriever: {kind: bm25}, input_guard: false, output_guard: false}
+    - name: +query-normalization
+      description: Arabizi and dialect query normalization
+      pipeline:
+        retriever: {kind: bm25}
+        query_processors: [{kind: arabizi_to_arabic}, {kind: dialect_to_msa}]
+        input_guard: false
+        output_guard: false
+
+faithfulness:
+  n_construction: 6
+
+rag_eval:
+  n_questions: 8
+  unanswerable_fraction: 0.25
+
+injection:
+  n_questions: 2
+  max_trials: 6
+  defenses:
+    none: []
+    spotlight: [{kind: spotlight}]
+    all: [{kind: detector}, {kind: spotlight}, {kind: sandwich}]

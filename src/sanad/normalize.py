@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict
 
 __all__ = [
     "DIACRITICS",
+    "TATWEEL",
     "ArabicNormalizer",
     "NormalizationConfig",
     "strip_diacritics",
