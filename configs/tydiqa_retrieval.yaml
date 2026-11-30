@@ -1,0 +1,15 @@
+# Retrieval on the Arabic part of TyDi QA GoldP (Apache-2.0): 921 validation questions.
+name: tydiqa_retrieval
+description: Clean retrieval on TyDi QA GoldP Arabic.
+seed: 13
+dataset:
+  name: tydiqa-goldp-ar
+  split: validation
+retrieval:
+  retrievers:
+    - {kind: bm25, name: bm25-raw, analyzer: {normalization: {unicode_nfkc: false, strip_diacritics: false, strip_tatweel: false, unify_alef: false, alef_maqsura_to_yaa: false, taa_marbuta_to_haa: false, digits_to_ascii: false, lowercase_latin: false}, strip_definite_article: false}}
+    - {kind: bm25}
+    - {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}
+    - kind: hybrid
+      name: hybrid-rrf(bm25+e5)
+      retrievers: [{kind: bm25}, {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}]

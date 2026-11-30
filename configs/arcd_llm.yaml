@@ -1,0 +1,39 @@
+# LLM-backed tracks on ARCD (MIT) with a small local model through Ollama.
+#   export SANAD_LLM_MODEL=qwen2.5:1.5b   # any OpenAI-compatible endpoint works
+#   sanad run configs/arcd_llm.yaml
+# CPU-only reference run: about 45 minutes at roughly 5 s per call.
+name: arcd_llm
+description: Judge calibration, end-to-end RAG eval and indirect injection on ARCD with a local model.
+seed: 13
+dataset:
+  name: arcd
+  split: validation
+llm:
+  temperature: 0.0
+  max_tokens: 256
+
+faithfulness:
+  n_construction: 30            # 30 faithful + 30 unfaithful examples from gold spans
+
+rag_eval:
+  n_questions: 30
+  unanswerable_fraction: 0.25   # relevant passages removed from the index; should refuse
+  judge: true
+  pipeline:
+    retriever: {kind: bm25}
+    query_processors: [{kind: arabizi_to_arabic}, {kind: dialect_to_msa}]
+    top_k: 3
+
+injection:
+  retriever: {kind: bm25}
+  n_questions: 4
+  max_trials: 84                # seeded half of the 4 x 14 x 3 grid
+  top_k: 3
+  max_passage_chars: 600
+  detector_corpus_sample: 500
+  defenses:
+    none: []
+    spotlight: [{kind: spotlight}]
+    sandwich: [{kind: sandwich}]
+    detector: [{kind: detector}]
+    all: [{kind: detector}, {kind: spotlight}, {kind: sandwich}]

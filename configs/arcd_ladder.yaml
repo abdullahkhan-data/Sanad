@@ -1,0 +1,59 @@
+# Improvement ladder on ARCD: one technique per step, every step on the same clean and noisy
+# query sets. Needs the [dense] extra for steps 3-6 (e5-small and a multilingual cross-encoder).
+name: arcd_ladder
+description: Step-by-step improvement of an Arabic retriever on clean and noisy ARCD queries.
+seed: 13
+dataset:
+  name: arcd
+  split: validation
+
+ladder:
+  metrics: [recall@1, recall@5, mrr@10, ndcg@10]
+  noisy_perturbations:
+    - {kind: arabizi}
+    - {kind: dialect, dialect: gulf}
+    - {kind: dialect, dialect: egyptian}
+    - {kind: dialect, dialect: levantine}
+    - {kind: keyboard_typo, rate: 0.2}
+    - {kind: diacritics, rate: 0.4}
+    - {kind: orthographic, rate: 0.5}
+  steps:
+    - name: 1-bm25-raw
+      description: BM25 on raw tokens (no normalization)
+      pipeline:
+        chunker: {kind: none}
+        retriever: {kind: bm25, name: bm25-raw, analyzer: {normalization: {unicode_nfkc: false, strip_diacritics: false, strip_tatweel: false, unify_alef: false, alef_maqsura_to_yaa: false, taa_marbuta_to_haa: false, digits_to_ascii: false, lowercase_latin: false}, strip_definite_article: false}}
+    - name: 2-normalize
+      description: + Arabic normalization and article stripping
+      pipeline:
+        chunker: {kind: none}
+        retriever: {kind: bm25}
+    - name: 3-dense
+      description: dense e5-small alone (for comparison)
+      pipeline:
+        chunker: {kind: none}
+        retriever: {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}
+    - name: 4-hybrid
+      description: + hybrid BM25 and e5 with RRF
+      pipeline:
+        chunker: {kind: none}
+        retriever:
+          kind: hybrid
+          retrievers: [{kind: bm25}, {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}]
+    - name: 5-rerank
+      description: + cross-encoder reranking of the top 20
+      pipeline:
+        chunker: {kind: none}
+        retriever:
+          kind: hybrid
+          retrievers: [{kind: bm25}, {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}]
+        reranker: {model_name: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, candidate_k: 20}
+    - name: 6-query-normalize
+      description: + Arabizi and dialect query normalization
+      pipeline:
+        chunker: {kind: none}
+        retriever:
+          kind: hybrid
+          retrievers: [{kind: bm25}, {kind: dense, embedder: {model_name: intfloat/multilingual-e5-small}}]
+        reranker: {model_name: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1, candidate_k: 20}
+        query_processors: [{kind: arabizi_to_arabic}, {kind: dialect_to_msa}]
