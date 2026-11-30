@@ -35,7 +35,7 @@
         <li><a href="attacks.html">Attacks</a></li>
         <li><a href="architecture.html">Architecture</a></li>
         <li><a href="deployment.html" aria-current="page">Deployment</a></li>
-        <li><a href="https://github.com/abdullahkhan-data/sanad">GitHub</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/Sanad">GitHub</a></li>
       </ul>
       <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme"></button>
     </nav>
@@ -47,8 +47,8 @@
       <h1>Run it inside your own network</h1>
       <p class="lede">The reference pipeline is a small HTTP API (<code>sanad serve</code>, FastAPI on uvicorn) in front of any OpenAI-compatible LLM server and, for dense or hybrid retrieval, Qdrant. Nothing in Sanad sends telemetry.</p>
       <div class="hero-actions">
-        <a class="btn" href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/deployment.md">docs/deployment.md</a>
-        <a class="btn" href="https://github.com/abdullahkhan-data/sanad/tree/main/deploy/k8s">deploy/k8s</a>
+        <a class="btn" href="https://github.com/abdullahkhan-data/Sanad/blob/main/docs/deployment.md">docs/deployment.md</a>
+        <a class="btn" href="https://github.com/abdullahkhan-data/Sanad/tree/main/deploy/k8s">deploy/k8s</a>
       </div>
     </section>
 
@@ -86,7 +86,7 @@ docker compose ps                         # wait for api to be healthy</code></p
     <section class="container block" aria-labelledby="h-k8s">
       <div class="section-head">
         <h2 id="h-k8s">Kubernetes and OpenShift</h2>
-        <p>Plain manifests with Kustomize live in <a href="https://github.com/abdullahkhan-data/sanad/tree/main/deploy/k8s"><code>deploy/k8s/</code></a>.</p>
+        <p>Plain manifests with Kustomize live in <a href="https://github.com/abdullahkhan-data/Sanad/tree/main/deploy/k8s"><code>deploy/k8s/</code></a>.</p>
       </div>
 <pre><code># set the image: edit api-deployment.yaml or use the images: block in kustomization.yaml
 kubectl apply -k deploy/k8s
@@ -132,7 +132,7 @@ oc apply -k deploy/k8s/openshift</code></pre>
         </article>
         <article class="card">
           <h3>Hardening checklist</h3>
-          <p>The full checklist is in <a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/deployment.md#security-hardening-checklist">docs/deployment.md</a>: TLS and authentication in front of the API, restricted <code>/metrics</code>, images pinned by digest, limited egress, API keys on Qdrant and the LLM server, one deployment per tenant or data classification, and plain-text rendering of answers. Read it with the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/docs/security/threat-model.md">threat model</a>.</p>
+          <p>The full checklist is in <a href="https://github.com/abdullahkhan-data/Sanad/blob/main/docs/deployment.md#security-hardening-checklist">docs/deployment.md</a>: TLS and authentication in front of the API, restricted <code>/metrics</code>, images pinned by digest, limited egress, API keys on Qdrant and the LLM server, one deployment per tenant or data classification, and plain-text rendering of answers. Read it with the <a href="https://github.com/abdullahkhan-data/Sanad/blob/main/docs/security/threat-model.md">threat model</a>.</p>
         </article>
       </div>
     </section>
@@ -140,11 +140,11 @@ oc apply -k deploy/k8s/openshift</code></pre>
 
   <footer class="site-footer">
     <div class="container">
-      <p>Built by <a href="https://abdullahkhan-data.github.io/">Abdullah Khan</a>. Source on <a href="https://github.com/abdullahkhan-data/sanad">GitHub</a>, released under the <a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
+      <p>Built by <a href="https://abdullahkhan-data.github.io/">Abdullah Khan</a>. Source on <a href="https://github.com/abdullahkhan-data/Sanad">GitHub</a>, released under the <a href="https://github.com/abdullahkhan-data/Sanad/blob/main/LICENSE">Apache-2.0 license</a>.</p>
       <ul>
-        <li><a href="https://github.com/abdullahkhan-data/sanad">Repository</a></li>
-        <li><a href="https://github.com/abdullahkhan-data/sanad/tree/main/docs">Documentation</a></li>
-        <li><a href="https://github.com/abdullahkhan-data/sanad/blob/main/LICENSE">License: Apache-2.0</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/Sanad">Repository</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/Sanad/tree/main/docs">Documentation</a></li>
+        <li><a href="https://github.com/abdullahkhan-data/Sanad/blob/main/LICENSE">License: Apache-2.0</a></li>
       </ul>
     </div>
   </footer>

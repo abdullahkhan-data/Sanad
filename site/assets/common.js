@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
 
-  var REPO = "https://github.com/abdullahkhan-data/sanad";
+  var REPO = "https://github.com/abdullahkhan-data/Sanad";
   var THEME_KEY = "sanad-theme";
 
   // ---------------------------------------------------------------- theme
