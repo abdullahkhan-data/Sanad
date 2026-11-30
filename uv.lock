@@ -2401,7 +2401,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.26" },
     { name = "pgvector", marker = "extra == 'pgvector'", specifier = ">=0.2" },
     { name = "prometheus-client", marker = "extra == 'serve'", specifier = ">=0.20" },
-    { name = "psycopg", extras = ["binary"], marker = "extra == 'pgvector'", specifier = ">=3.1" },
+    { name = "psycopg", extras = ["binary"], marker = "extra == 'pgvector'", specifier = ">=3.3.9" },
     { name = "pyarrow", marker = "extra == 'data'", specifier = ">=16" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pyyaml", specifier = ">=6.0" },
