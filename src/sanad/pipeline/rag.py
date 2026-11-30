@@ -18,7 +18,7 @@ from sanad.data.schema import Passage
 from sanad.llm.client import ChatClient, LLMConfig
 from sanad.pipeline.chunking import ChunkerConfig, chunk_corpus, make_chunker
 from sanad.pipeline.generation import REFUSAL, GroundedGenerator
-from sanad.pipeline.guardrails import GuardReport, InputGuard, OutputGuard
+from sanad.pipeline.guardrails import GuardMode, GuardReport, InputGuard, OutputGuard
 from sanad.pipeline.query import (
     ArabiziToArabic,
     DialectToMSA,
@@ -53,6 +53,8 @@ class PipelineConfig(BaseModel):
     """Refuse without calling the LLM when the best retrieval score is below this value."""
     input_guard: bool = True
     output_guard: bool = True
+    output_guard_mode: GuardMode = "flag"
+    """``flag`` returns the answer with the guard findings; ``block`` refuses instead."""
     min_grounding_overlap: float = Field(default=0.5, ge=0.0, le=1.0)
     llm: LLMConfig = Field(default_factory=LLMConfig)
 
@@ -86,6 +88,7 @@ class RagAnswer:
                 "invalid_citations": self.guard.invalid_citations,
                 "ungrounded_sentences": self.guard.ungrounded_sentences,
                 "uncited_sentences": self.guard.uncited_sentences,
+                "blocked": self.guard.blocked,
             },
             "timings_ms": self.timings_ms,
         }
@@ -102,6 +105,7 @@ class RagPipeline:
         output_guard: OutputGuard | None = None,
         top_k: int = 4,
         min_score: float | None = None,
+        output_guard_mode: GuardMode = "flag",
     ) -> None:
         self.retriever = retriever
         self.generator = generator
@@ -110,6 +114,7 @@ class RagPipeline:
         self.output_guard = output_guard
         self.top_k = top_k
         self.min_score = min_score
+        self.output_guard_mode = output_guard_mode
         self.chunks: dict[str, Passage] = {}
         self.parent: dict[str, str] = {}
 
@@ -163,6 +168,11 @@ class RagPipeline:
         timed("generation", t)
         if self.output_guard is not None:
             self.output_guard.check(generated, contexts, report)
+            if self.output_guard_mode == "block" and not report.passed:
+                report.blocked = True
+                return RagAnswer(
+                    question, query, REFUSAL, [], True, contexts, retrieved, report, timings
+                )
         return RagAnswer(
             question,
             query,
@@ -196,4 +206,5 @@ def build_pipeline(config: PipelineConfig, client: ChatClient | None = None) -> 
         output_guard=OutputGuard(config.min_grounding_overlap) if config.output_guard else None,
         top_k=config.top_k,
         min_score=config.min_score,
+        output_guard_mode=config.output_guard_mode,
     )

@@ -5,6 +5,12 @@
 * :class:`OutputGuard` checks the answer: every citation must point at a provided chunk, and each
   answer sentence must share enough content words with the chunks it cites (a lexical grounding
   check, cheap enough to run on every request; use the LLM judge offline for deeper checks).
+
+The output guard runs in one of two modes (``PipelineConfig.output_guard_mode``):
+
+* ``flag`` (default): return the answer and report the findings, so callers can decide;
+* ``block``: replace an answer that fails the check with the fixed refusal sentence. The
+  findings are still reported, and ``GuardReport.blocked`` is set.
 """
 
 from __future__ import annotations
@@ -12,13 +18,16 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import Literal
 
 from sanad.analysis import Analyzer, AnalyzerConfig
 from sanad.data.schema import Passage
 from sanad.injection.detector import HeuristicInjectionDetector
 from sanad.pipeline.generation import GeneratedAnswer
 
-__all__ = ["GuardReport", "InputGuard", "OutputGuard"]
+__all__ = ["GuardMode", "GuardReport", "InputGuard", "OutputGuard"]
+
+GuardMode = Literal["flag", "block"]
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!؟?])\s+|\n+")
 _CITATION = re.compile(r"\[\s*S\d+\s*\]", re.IGNORECASE)
@@ -31,6 +40,8 @@ class GuardReport:
     invalid_citations: list[str] = field(default_factory=list)
     ungrounded_sentences: list[str] = field(default_factory=list)
     uncited_sentences: int = 0
+    blocked: bool = False
+    """True when the output guard (in ``block`` mode) replaced the answer with a refusal."""
 
     @property
     def passed(self) -> bool:

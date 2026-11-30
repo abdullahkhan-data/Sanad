@@ -14,5 +14,6 @@ query_processors: [{kind: arabizi_to_arabic}, {kind: dialect_to_msa}]
 top_k: 4
 input_guard: true
 output_guard: true
+output_guard_mode: flag      # "block" replaces answers that fail the citation/grounding check
 min_grounding_overlap: 0.5
 llm: {temperature: 0.0, max_tokens: 256}

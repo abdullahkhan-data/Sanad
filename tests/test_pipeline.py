@@ -255,3 +255,38 @@ def test_pipeline_without_generator_retrieves_only() -> None:
     assert result.contexts[0].id == "p11"
     with pytest.raises(ValueError, match="needs an LLM"):
         build_pipeline(PipelineConfig(query_processors=(QueryProcessorConfig(kind="llm_rewrite"),)))
+
+
+def test_output_guard_flag_mode_returns_ungrounded_answer() -> None:
+    _, pipeline = _fixture_pipeline("القمر مصنوع من الجبن الأخضر [S1].")
+    result = pipeline.answer("ما هي عاصمة السعودية؟")  # type: ignore[attr-defined]
+    assert not result.guard.passed
+    assert not result.guard.blocked
+    assert not result.refused
+    assert "الجبن" in result.answer
+
+
+def test_output_guard_block_mode_refuses_ungrounded_answer() -> None:
+    _, pipeline = _fixture_pipeline("القمر مصنوع من الجبن الأخضر [S9].", output_guard_mode="block")
+    result = pipeline.answer("ما هي عاصمة السعودية؟")  # type: ignore[attr-defined]
+    assert result.refused
+    assert result.answer == REFUSAL
+    assert result.citations == []
+    assert result.guard.blocked
+    assert result.guard.invalid_citations == ["S9"]
+    assert result.to_dict()["guard"]["blocked"] is True
+
+
+def test_output_guard_block_mode_keeps_grounded_answer() -> None:
+    _, pipeline = _fixture_pipeline(
+        "الرياض هي عاصمة المملكة العربية السعودية [S1].", output_guard_mode="block"
+    )
+    result = pipeline.answer("ما هي عاصمة السعودية؟")  # type: ignore[attr-defined]
+    assert not result.refused
+    assert not result.guard.blocked
+    assert result.citations == ["p01"]
+
+
+def test_output_guard_mode_is_validated() -> None:
+    with pytest.raises(ValueError, match="output_guard_mode"):
+        PipelineConfig.model_validate({"output_guard_mode": "warn"})
