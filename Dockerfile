@@ -15,7 +15,7 @@
 ARG PYTHON_IMAGE=python:3.12-slim
 
 # uv version must be able to read the lockfile format in uv.lock.
-FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
 
 # ---------------------------------------------------------------- build stage
 FROM ${PYTHON_IMAGE} AS builder
