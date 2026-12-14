@@ -34,19 +34,19 @@ dependencies = [
 
 [project.optional-dependencies]
 data = [
-    "huggingface-hub>=0.24",
+    "huggingface-hub>=2.7.0",
     "pyarrow>=16",
 ]
 dense = [
     "sentence-transformers>=3.0",
 ]
 serve = [
-    "fastapi>=0.110",
+    "fastapi>=0.167.0",
     "prometheus-client>=0.20",
-    "uvicorn>=0.29",
+    "uvicorn>=0.56.0",
 ]
 faiss = [
-    "faiss-cpu>=1.8",
+    "faiss-cpu>=1.16.1",
 ]
 qdrant = [
     "qdrant-client>=1.9",
@@ -75,13 +75,13 @@ include = ["src/sanad", "tests", "configs", "README.md", "LICENSE", "CITATION.cf
 [dependency-groups]
 dev = [
     "bandit>=1.7",
-    "hypothesis>=6.100",
+    "hypothesis>=6.171.0",
     "mypy>=1.11",
     "pip-audit>=2.7",
     "pre-commit>=3.7",
     "pytest>=8.2",
     "pytest-cov>=5.0",
-    "ruff>=0.6",
+    "ruff>=0.17.7",
     "types-pyyaml>=6.0.12",
 ]
 
